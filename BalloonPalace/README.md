@@ -60,7 +60,7 @@ cmake -S BalloonPalace -B build-balloonpalace -DCMAKE_BUILD_TYPE=Release
 cmake --build build-balloonpalace --config Release --target BalloonPalace_All
 ```
 
-It uses the shop's JUCE (the `JUCE` submodule) and the shop's pictures (`Resources`), so it needs the whole repository, not this folder alone. On macOS and Windows the build also copies the plug-ins into your user plug-in folders (turn that off with `-DBALLOONPALACE_COPY_AFTER_BUILD=OFF`); it appears in your DAW as **The Balloon Palace** under **FreakiePie**. Linux needs the JUCE dependencies listed in the [Balloon Shop's README](../README.md#build-it-yourself).
+It uses the shop's JUCE (the `JUCE` submodule) and the shop's pictures (`Resources`), so it needs the whole repository, not this folder alone. On macOS and Windows the build also copies the plug-ins into your user plug-in folders (turn that off with `-DBALLOONPALACE_COPY_AFTER_BUILD=OFF`); it appears in your DAW as **The Balloon Palace** under **Pinkie Pies Balloon Shop**. Linux needs the JUCE dependencies listed in the [Balloon Shop's README](../README.md#build-it-yourself).
 
 With `-DBALLOONPALACE_BUILD_TESTS=ON` you also get three test programs: `BalloonPalaceSphereTest` checks the spatial side (the harmonics against the AmbiX definition, every channel of the output, distance and Doppler, the granulator, the reverb, every flight mode with 16 grains, and the CPU), `BalloonPalaceTest` the effect chain, and `BalloonPalaceHostTest` drives the whole interface headlessly, saving screenshots (`SPHERE_SHOTS=<folder>` saves a set of views of the sphere).
 

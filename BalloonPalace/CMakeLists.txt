@@ -29,9 +29,9 @@ endif()
 
 juce_add_plugin(BalloonPalace
     VERSION 0.3.2
-    COMPANY_NAME "FreakiePie"
+    COMPANY_NAME "Pinkie Pies Balloon Shop"
     COMPANY_WEBSITE "https://github.com/femifleming/PinkiePiesBalloonShop/tree/main/BalloonPalace"
-    BUNDLE_ID "com.freakiepie.balloonpalace"
+    BUNDLE_ID "com.pinkiepiesballoonshop.palace"
     PLUGIN_MANUFACTURER_CODE Frkp
     PLUGIN_CODE Fkps
     FORMATS ${SPH_FORMATS}

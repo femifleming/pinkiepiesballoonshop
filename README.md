@@ -52,7 +52,7 @@ This puts the app in `/Applications` and the Audio Unit and VST3 in `~/Library/A
    ```sh
    xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Pinkie Pies Balloon Shop.component" ~/Library/Audio/Plug-Ins/VST3/"Pinkie Pies Balloon Shop.vst3" "/Applications/Pinkie Pies Balloon Shop.app"
    ```
-4. In your DAW, rescan plug-ins. In Ableton Live: Settings > Plug-ins, turn on *Use Audio Units v2* and/or *Use VST3 Plug-in System Folders*, then press Rescan. It appears under **FreakiePie**.
+4. In your DAW, rescan plug-ins. In Ableton Live: Settings > Plug-ins, turn on *Use Audio Units v2* and/or *Use VST3 Plug-in System Folders*, then press Rescan. It appears under **Pinkie Pies Balloon Shop**.
 
 ### Windows
 
@@ -94,7 +94,7 @@ The tests (`-DBALLOONSHOP_BUILD_TESTS=ON`) check the sound and drive the whole i
 
 Pinkie Pie's Balloon Shop's code was written with Claude Code (Anthropic), working under the direction of its author, [femifleming](https://github.com/femifleming). This is what the author brought to it:
 
-- **The original plug-in.** It started as *FreakiePie*: a live multi-effect with a spectral smear, a scale-quantised pitch shifter with feedback, a live granulator, a 500 Hz high-passed FDN reverb and a master feedback loop. It had a sad, tired Pinkie Pie theme and La Monte Young's *Well-Tuned Piano* scale.
+- **The original plug-in.** It started as *Pinkie Pies Balloon Shop*: a live multi-effect with a spectral smear, a scale-quantised pitch shifter with feedback, a live granulator, a 500 Hz high-passed FDN reverb and a master feedback loop. It had a sad, tired Pinkie Pie theme and La Monte Young's *Well-Tuned Piano* scale.
 - **Balloons as the instrument.** Every control is a balloon in one bouquet, with its name on it. Drag balloons down and they float back up. A pin pops them, and a hand pump catches sound into frozen granular balloons that stay until you pop them.
 - **The weather.** Rain adds a low-pass and helium a high-pass. Clouds bring thunder, lightning and random effect balloons. Snow fades into a spectral freeze over 5 s to 5 min. The heatwave is a slow, Paulstretch-like smear, and auto weather changes by itself. More weather was asked for later: fog, wind, hail, an aurora, a twister and a rainbow after rain.
 - **The gumball menu.** A second way to reach every balloon's control: a page of gumball knobs that stay where they are, chosen from rendered options as a filling glass ball in rows by effect, with a store effect's gumballs popping in and out as its balloons do.

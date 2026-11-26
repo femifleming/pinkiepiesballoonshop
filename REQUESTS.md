@@ -6,19 +6,19 @@ Every request typed while this was being designed and built with Claude Code, in
 
 > i want to have control over the grain size for the frequency shifter. i want thee to be attenuverters for every parameter underneath them, that allows a random slewed voltage to influence the parameter either negatively or positively depeneding on where i have the knob set. i want there also to be a section where i can draw the shape of the grains in the granular synth, and i want break out knobs for all granular synth parameters such as density and position. also add a formant filter stage. make sure the grain desisnty and position also have the attenuverting random slew option to influence their position. for the delay or grain size on the pitch shifter, when i change it dybamically either manually or through the attenuverters, i want it to be seamless, meaning when it changes i dont want it to pitch up or down i want it to fade between delay times. i also want a stereo delay stage that is hard pan left and right and each delay has 3 taps, the delay times are mathmatically based on jsut intonation and influneced by the scale of that the pitch shifter is set to. finally right before the feedback stage put a compander with settings i can adjust, this will help me tame master feedback or essentuate it. i also want more parameters for the spectral smear, you can add ones that make sense for it. finally remove the pinkie pie aesthetic and make it aero frutiger. i really like the wet knobs tho, maybe they are not eardrops but i like them filling up with water and being bubbles, m [... long message shortened]
 
-> now edit the freakiepie vst. instead of tears make them balloons and make them in the exact style and quality of the original my little pony art, and replace the image with this image, that is also in the style of the original mlp art [Image #2] make it more compact and small visually also.
+> now edit the balloon shop vst. instead of tears make them balloons and make them in the exact style and quality of the original my little pony art, and replace the image with this image, that is also in the style of the original mlp art [Image #2] make it more compact and small visually also.
 
 > no the bubbles looked better before, i just want a little depth of feild on the background/foreground.
 
-> this vst is seperate from freakiepie and cloudfin, its a new one called chloaelis.
+> this vst is seperate from the balloon shop and cloudfin, its a new one called chloaelis.
 
-> okay now back to freakiepie, i want all of the ballonns to be attached to one boquet and the names of the parameters are just on the ballons. and make pinkie pie slow blink sometimes, with each eye slighlt out of sync. make it like how they woeuld make her blink in the actual animated series. make the baloons slighty transpeerent.
+> okay now back to the balloon shop, i want all of the ballonns to be attached to one boquet and the names of the parameters are just on the ballons. and make pinkie pie slow blink sometimes, with each eye slighlt out of sync. make it like how they woeuld make her blink in the actual animated series. make the baloons slighty transpeerent.
 
 > remove pinkiepie from the vst, just make it the balloons, and let me drag the balloons around if i want to, and if i drag them down let gravity bring them back up. make the vst super fun to use
 
 > add an option for it to rain on the balloons which puts a slight low pass filter on the master out of the vst. also add an option to add helium to the baloons which outs a slight high pass filter on the master output. reflect these in the physics and visual aesteircs of the vst.
 
-> change all of the microtonal scales to all of the popular western scales, i dont want any mocrotonal scales in freakiepie anymore.
+> change all of the microtonal scales to all of the popular western scales, i dont want any mocrotonal scales in the balloon shop anymore.
 
 > so fun. I want to see the rain. also add some baloons that you can just inflate and pop and they make an inflation sound for a long as you inflate and eventually (randomly) when they are very big they pop and make a loud pop sound. ALSO, i have a great idea for the granular synth for this vst. i want you to grab sound into buffers by holding balloons and as they inflate it records sound into the buffer and when tou release it holds and freezes and plays that sound, with all the granular controls. as it inflates i want it to start off very low passed and as the balloon gets biggger more of the sound comes through and it holds that filter cutoff position where it is when you let it go to freeze. i want this to be polyphonic meaning i can inflate more than one bubble of sound to freeze at a time. i want to be able to change the pitch of the new balloons relative to the first one, for instance instead od showing the notes i want it to show +7 or +12 etc. i want it to have the same random physics as the baloon popping section, where if you inflate it too much it may pop randomly, but you dont know when, can be anywhere beterrn 5 and 12 seconds.
 
@@ -310,3 +310,9 @@ Every request typed while this was being designed and built with Claude Code, in
 > fix all balloon palace apps, balloon shop apps are fine
 
 (Balloon Palace: every channel pair's heatwave and snow frames now take their own turn in the hop instead of all landing in one audio block.)
+
+## 2026-11-26 — the old project name removed
+
+> remove the old project name from everything on this computer and on github, it was an old name for something, i dont want it to show up next to plugins or anywhere on here or github, everything has its own name now, remove that title from things.
+
+(Each plug-in now lists under its own maker name in hosts; bundle IDs, LV2 URIs, preset/last-patch folders, docs and code follow. The hidden 4-letter manufacturer code is unchanged, so saved sessions still open.)

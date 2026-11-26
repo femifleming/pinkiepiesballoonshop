@@ -254,7 +254,7 @@ brew install --cask femifleming/tap/pinkiepiesballoonshop</pre>
 <li>The builds aren't notarised by Apple, so macOS may refuse to open them the first time. In Terminal:
 <pre>xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"{n}.component" \\
   ~/Library/Audio/Plug-Ins/VST3/"{n}.vst3" "/Applications/{n}.app"</pre></li>
-<li>Rescan plug-ins in your DAW. It appears under <b>FreakiePie</b>.</li>
+<li>Rescan plug-ins in your DAW. It appears under <b>Pinkie Pies Balloon Shop</b>.</li>
 </ol>
 <h3>Windows</h3>
 <p>Unzip, copy <code>{n}.vst3</code> to <code>C:\\Program Files\\Common Files\\VST3</code> and rescan. The standalone <code>{n}.exe</code> runs from anywhere. SmartScreen may warn you the first time because the build isn't signed: choose <i>More info</i>, then <i>Run anyway</i>.</p>

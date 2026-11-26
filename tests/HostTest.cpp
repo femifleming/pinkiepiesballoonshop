@@ -23,23 +23,23 @@ struct DelayMatch
     size_t pos = 0;
 };
 
-struct FreakieTestAccess
+struct BalloonTestAccess
 {
     // the newer weather and the gumball machine
-    static GumballPage* gumballs (FreakiePieEditor& e) { return e.gumballPage.get(); }
-    static int aliveBalloons (FreakiePieEditor& e)
+    static GumballPage* gumballs (BalloonEditor& e) { return e.gumballPage.get(); }
+    static int aliveBalloons (BalloonEditor& e)
     {
         int n = 0;
         for (auto* f : e.floaters) if (auto* b = dynamic_cast<Balloon*> (f)) n += b->alive ? 1 : 0;
         return n;
     }
-    static void openGumballs (FreakiePieEditor& e) { e.openGumballs(); }
-    static void weather (FreakiePieEditor& e, int which) { e.weatherBar->toggle (which); }
-    static int weatherAt (FreakiePieEditor& e, juce::Point<float> p) { return e.weatherBar->buttonAt (p); }
-    static bool skyOn (FreakiePieEditor& e, int i) { return e.skyValue[i] > 0.5f; }
-    static juce::Rectangle<float> gumballButton (FreakiePieEditor& e) { return e.gumballButton; }
+    static void openGumballs (BalloonEditor& e) { e.openGumballs(); }
+    static void weather (BalloonEditor& e, int which) { e.weatherBar->toggle (which); }
+    static int weatherAt (BalloonEditor& e, juce::Point<float> p) { return e.weatherBar->buttonAt (p); }
+    static bool skyOn (BalloonEditor& e, int i) { return e.skyValue[i] > 0.5f; }
+    static juce::Rectangle<float> gumballButton (BalloonEditor& e) { return e.gumballButton; }
     // run the bouquet's physics for a while, as the 60 Hz timer would
-    static void run (FreakiePieEditor& e, float seconds)
+    static void run (BalloonEditor& e, float seconds)
     {
         for (int i = 0; i < (int) (seconds * 60.0f); ++i)
         {
@@ -48,7 +48,7 @@ struct FreakieTestAccess
         }
     }
     // exactly 'seconds' of animation, however long the frames take to save
-    static void runExact (FreakiePieEditor& e, float seconds)
+    static void runExact (BalloonEditor& e, float seconds)
     {
         for (int i = 0; i < (int) std::lround (seconds * 60.0f); ++i)
         {
@@ -56,49 +56,49 @@ struct FreakieTestAccess
             e.timerCallback();
         }
     }
-    static Floater& balloon (FreakiePieEditor& e, int i) { return *e.floaters[i]; }
-    static Point<float> bow (FreakiePieEditor& e) { return e.anchors[0].pos; }
-    static int count (FreakiePieEditor& e) { return e.numParamBalloons; }
-    static float coldVis (FreakiePieEditor& e) { return e.coldVis; }
-    static constexpr int stutterItem = FreakiePieEditor::stutterItem;
-    static std::array<Balloon*, 4> stutterBalloons (FreakiePieEditor& e) { auto* b = e.storeBalloons[stutterItem]; return { b[0], b[1], b[2], b[3] }; }
-    static float sleepVis (FreakiePieEditor& e) { return e.sleepVis; }
-    static void buy (FreakiePieEditor& e, int fx, bool b) { e.setBought (fx, b); }
-    static std::vector<Balloon*> storeBalloonsAlive (FreakiePieEditor& e)
+    static Floater& balloon (BalloonEditor& e, int i) { return *e.floaters[i]; }
+    static Point<float> bow (BalloonEditor& e) { return e.anchors[0].pos; }
+    static int count (BalloonEditor& e) { return e.numParamBalloons; }
+    static float coldVis (BalloonEditor& e) { return e.coldVis; }
+    static constexpr int stutterItem = BalloonEditor::stutterItem;
+    static std::array<Balloon*, 4> stutterBalloons (BalloonEditor& e) { auto* b = e.storeBalloons[stutterItem]; return { b[0], b[1], b[2], b[3] }; }
+    static float sleepVis (BalloonEditor& e) { return e.sleepVis; }
+    static void buy (BalloonEditor& e, int fx, bool b) { e.setBought (fx, b); }
+    static std::vector<Balloon*> storeBalloonsAlive (BalloonEditor& e)
     {
         std::vector<Balloon*> v;
         for (auto& row : e.storeBalloons) for (auto* b : row) if (b != nullptr && b->alive && b->isVisible()) v.push_back (b);
         return v;
     }
-    static Point<float> hoof (FreakiePieEditor& e) { return e.pinkieHoof(); }
-    static void asleepFor (FreakiePieEditor& e, double s) { e.lastActivity = e.clock - s; }
-    static float scared (FreakiePieEditor& e) { return e.scaredVis; }
-    static float sleepy (FreakiePieEditor& e) { return e.sleepVis; }
-    static float crystal (FreakiePieEditor& e) { return e.crystalVis; }
-    static int backgroundShown (FreakiePieEditor& e) { return e.bgTo; }
-    static void showPresetMenu (FreakiePieEditor& e) { e.presetBox.showPopup(); }
-    static void showStore (FreakiePieEditor& e) { e.openStore(); }
-    static StoreShelves& shelves (FreakiePieEditor& e) { return *e.storeShelves; }
-    static bool bought (FreakiePieEditor& e, int fx) { return e.bought (fx); }
-    static std::vector<int> shelfItems (FreakiePieEditor& e) { return e.shelfItems(); }
-    static void roll (FreakiePieEditor& e) { e.rollOrder(); }
-    static void asTheyWere (FreakiePieEditor& e) { auto v = e.shelfItems(); std::sort (v.begin(), v.end()); e.setVisibleOrder (v); }
-    static OrderRow& orderList (FreakiePieEditor& e) { return *e.orderRow; }
-    static void showOrder (FreakiePieEditor& e) { e.orderRow->step (1.0f, true); }   // as if the cursor came to the left edge
-    static void showCard (FreakiePieEditor& e, bool on) { e.cardShown = on ? 1.0f : 0.0f; e.placeCard(); }
-    static Rectangle<int> card (FreakiePieEditor& e) { return e.infoCard; }
-    static FadePopup& fades (FreakiePieEditor& e) { return *e.fadePopup; }
-    static float wetVis (FreakiePieEditor& e) { return e.wetVis; }
-    static float umbrellaVis (FreakiePieEditor& e) { return e.umbrellaVis; }
-    static Rectangle<float> helpButton (FreakiePieEditor& e) { return e.helpButton; }
-    static Rectangle<float> storeSign (FreakiePieEditor& e) { return e.storeSign; }
-    static int numPills (FreakiePieEditor& e) { return e.pills.size(); }
-    static Rectangle<float> popsButton (FreakiePieEditor& e) { return e.popsButton; }
-    static Component& overlay (FreakiePieEditor& e) { return e.overlay; }
-    static Rectangle<float> chalkRest (FreakiePieEditor& e) { return e.chalkboard->restArea(); }
-    static Point<float> pinHome (FreakiePieEditor& e) { return e.pin->home; }
+    static Point<float> hoof (BalloonEditor& e) { return e.pinkieHoof(); }
+    static void asleepFor (BalloonEditor& e, double s) { e.lastActivity = e.clock - s; }
+    static float scared (BalloonEditor& e) { return e.scaredVis; }
+    static float sleepy (BalloonEditor& e) { return e.sleepVis; }
+    static float crystal (BalloonEditor& e) { return e.crystalVis; }
+    static int backgroundShown (BalloonEditor& e) { return e.bgTo; }
+    static void showPresetMenu (BalloonEditor& e) { e.presetBox.showPopup(); }
+    static void showStore (BalloonEditor& e) { e.openStore(); }
+    static StoreShelves& shelves (BalloonEditor& e) { return *e.storeShelves; }
+    static bool bought (BalloonEditor& e, int fx) { return e.bought (fx); }
+    static std::vector<int> shelfItems (BalloonEditor& e) { return e.shelfItems(); }
+    static void roll (BalloonEditor& e) { e.rollOrder(); }
+    static void asTheyWere (BalloonEditor& e) { auto v = e.shelfItems(); std::sort (v.begin(), v.end()); e.setVisibleOrder (v); }
+    static OrderRow& orderList (BalloonEditor& e) { return *e.orderRow; }
+    static void showOrder (BalloonEditor& e) { e.orderRow->step (1.0f, true); }   // as if the cursor came to the left edge
+    static void showCard (BalloonEditor& e, bool on) { e.cardShown = on ? 1.0f : 0.0f; e.placeCard(); }
+    static Rectangle<int> card (BalloonEditor& e) { return e.infoCard; }
+    static FadePopup& fades (BalloonEditor& e) { return *e.fadePopup; }
+    static float wetVis (BalloonEditor& e) { return e.wetVis; }
+    static float umbrellaVis (BalloonEditor& e) { return e.umbrellaVis; }
+    static Rectangle<float> helpButton (BalloonEditor& e) { return e.helpButton; }
+    static Rectangle<float> storeSign (BalloonEditor& e) { return e.storeSign; }
+    static int numPills (BalloonEditor& e) { return e.pills.size(); }
+    static Rectangle<float> popsButton (BalloonEditor& e) { return e.popsButton; }
+    static Component& overlay (BalloonEditor& e) { return e.overlay; }
+    static Rectangle<float> chalkRest (BalloonEditor& e) { return e.chalkboard->restArea(); }
+    static Point<float> pinHome (BalloonEditor& e) { return e.pin->home; }
 
-    static Point<float> pillAt (FreakiePieEditor& e, const char* id)
+    static Point<float> pillAt (BalloonEditor& e, const char* id)
     {
         for (auto* pl : e.pills) if (pl->param == e.proc.apvts.getParameter (id)) return pl->home;
         return { -1.0f, -1.0f };
@@ -116,7 +116,7 @@ struct FreakieTestAccess
         for (int k = 1; k <= 10; ++k) c.mouseDrag (ev (from + (to - from) * ((float) k / 10.0f), true));
         c.mouseUp (ev (to, true));
     }
-    static void chalkHover (FreakiePieEditor& e, float u, float v)
+    static void chalkHover (BalloonEditor& e, float u, float v)
     {
         auto& c = *e.chalkboard;
         const auto a = c.plotArea();
@@ -124,37 +124,37 @@ struct FreakieTestAccess
         MouseEvent me (Desktop::getInstance().getMainMouseSource(), p, {}, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, &c, &c, Time(), p, Time(), 1, false);
         c.mouseMove (me);
     }
-    static bool soundPumpAlive (FreakiePieEditor& e) { return e.soundPump.slot >= 0 && ! e.soundPump.spent; }
-    static float bgFade (FreakiePieEditor& e) { return e.bgFade; }
-    static Colour themeText (FreakiePieEditor& e) { return e.theme.text; }
-    static void openChalk (FreakiePieEditor& e) { e.chalkboard->bringForward(); }
-    static void chalkPage (FreakiePieEditor& e, int pg) { e.chalkboard->setPage (pg); }
-    static void chalkAway (FreakiePieEditor& e)   // a click outside the board
+    static bool soundPumpAlive (BalloonEditor& e) { return e.soundPump.slot >= 0 && ! e.soundPump.spent; }
+    static float bgFade (BalloonEditor& e) { return e.bgFade; }
+    static Colour themeText (BalloonEditor& e) { return e.theme.text; }
+    static void openChalk (BalloonEditor& e) { e.chalkboard->bringForward(); }
+    static void chalkPage (BalloonEditor& e, int pg) { e.chalkboard->setPage (pg); }
+    static void chalkAway (BalloonEditor& e)   // a click outside the board
     {
         auto& c = *e.chalkboard;
         const Point<float> p (6.0f, 6.0f);
         MouseEvent me (Desktop::getInstance().getMainMouseSource(), p, {}, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, &c, &c, Time(), p, Time(), 1, false);
         c.mouseDown (me); c.mouseUp (me);
     }
-    static Point<float> boxOf (FreakiePieEditor& e, int fx) { return e.anchors[FreakiePieEditor::firstBox + fx].pos; }
-    static float shelfY() { return FreakiePieEditor::shelfY; }
-    static Point<float> anchorPos (FreakiePieEditor& e, int i) { return e.anchors[i].pos; }
-    static void trixie (FreakiePieEditor& e) { e.startTrixie(); }
-    static void trixieNoisy (FreakiePieEditor& e) { if (! e.trixieVisit.noisy) { e.trixieVisit.noisy = true; e.proc.trixieNoise.request (7u, 6.6f); } }
-    static bool trixieHere (FreakiePieEditor& e) { return e.trixieVisit.on; }
-    static void trixieGifts (FreakiePieEditor& e, int n) { e.trixieVisit.gifts = n; }
-    static int trixieZaps (FreakiePieEditor& e) { return e.trixieVisit.zaps; }
-    static Rectangle<float> resetButton (FreakiePieEditor& e) { return e.resetButton; }
-    static void relayout (FreakiePieEditor& e) { e.layoutShelf (e.shelfItems()); }
-    static bool boxShown (FreakiePieEditor& e, int fx) { return ! e.anchors[FreakiePieEditor::firstBox + fx].hidden; }
-    static void openHelp (FreakiePieEditor& e) { mouse (e, e.helpButton.getCentre(), 0); mouse (e, e.helpButton.getCentre(), 2); }
-    static void closeHelp (FreakiePieEditor& e) { e.library->close(); }
-    static bool helpShowing (FreakiePieEditor& e) { return e.library->isVisible(); }
-    static int helpChapters (FreakiePieEditor& e) { return e.library->numChapters(); }
-    static void helpChapter (FreakiePieEditor& e, int c) { e.library->showChapter (c); }
-    static bool chalkShowing (FreakiePieEditor& e) { return e.chalkboard->isVisible(); }
+    static Point<float> boxOf (BalloonEditor& e, int fx) { return e.anchors[BalloonEditor::firstBox + fx].pos; }
+    static float shelfY() { return BalloonEditor::shelfY; }
+    static Point<float> anchorPos (BalloonEditor& e, int i) { return e.anchors[i].pos; }
+    static void trixie (BalloonEditor& e) { e.startTrixie(); }
+    static void trixieNoisy (BalloonEditor& e) { if (! e.trixieVisit.noisy) { e.trixieVisit.noisy = true; e.proc.trixieNoise.request (7u, 6.6f); } }
+    static bool trixieHere (BalloonEditor& e) { return e.trixieVisit.on; }
+    static void trixieGifts (BalloonEditor& e, int n) { e.trixieVisit.gifts = n; }
+    static int trixieZaps (BalloonEditor& e) { return e.trixieVisit.zaps; }
+    static Rectangle<float> resetButton (BalloonEditor& e) { return e.resetButton; }
+    static void relayout (BalloonEditor& e) { e.layoutShelf (e.shelfItems()); }
+    static bool boxShown (BalloonEditor& e, int fx) { return ! e.anchors[BalloonEditor::firstBox + fx].hidden; }
+    static void openHelp (BalloonEditor& e) { mouse (e, e.helpButton.getCentre(), 0); mouse (e, e.helpButton.getCentre(), 2); }
+    static void closeHelp (BalloonEditor& e) { e.library->close(); }
+    static bool helpShowing (BalloonEditor& e) { return e.library->isVisible(); }
+    static int helpChapters (BalloonEditor& e) { return e.library->numChapters(); }
+    static void helpChapter (BalloonEditor& e, int c) { e.library->showChapter (c); }
+    static bool chalkShowing (BalloonEditor& e) { return e.chalkboard->isVisible(); }
     // draw a stroke across the chalkboard's drawing area: (u, v) in 0..1, v up
-    static void chalkStroke (FreakiePieEditor& e, const std::vector<Point<float>>& uv)
+    static void chalkStroke (BalloonEditor& e, const std::vector<Point<float>>& uv)
     {
         auto& c = *e.chalkboard;
         const auto a = c.plotArea();
@@ -166,7 +166,7 @@ struct FreakieTestAccess
             if (i + 1 == uv.size()) c.mouseUp (me);
         }
     }
-    static void chalkButton (FreakiePieEditor& e, int i)
+    static void chalkButton (BalloonEditor& e, int i)
     {
         auto& c = *e.chalkboard;
         const auto p = c.buttonArea (i).getCentre();
@@ -174,7 +174,7 @@ struct FreakieTestAccess
         c.mouseDown (me); c.mouseUp (me);
     }
     // mockup helper: where every balloon and token is and what it says, as JSON (test program only)
-    static void dumpLayout (FreakiePieEditor& e, const File& f)
+    static void dumpLayout (BalloonEditor& e, const File& f)
     {
         Array<var> items;
         for (auto* fl : e.floaters)
@@ -196,41 +196,41 @@ struct FreakieTestAccess
         }
         f.replaceWithText (JSON::toString (var (items)));
     }
-    static Rectangle<float> tank (FreakiePieEditor& e) { return e.tankArea; }
-    static int bouncedDrops (FreakiePieEditor& e) { int n = 0; for (auto& d : e.drops) n += d.bounced ? 1 : 0; return n; }
-    static void mouse (FreakiePieEditor& e, Point<float> p, int phase)
+    static Rectangle<float> tank (BalloonEditor& e) { return e.tankArea; }
+    static int bouncedDrops (BalloonEditor& e) { int n = 0; for (auto& d : e.drops) n += d.bounced ? 1 : 0; return n; }
+    static void mouse (BalloonEditor& e, Point<float> p, int phase)
     {
         MouseEvent me (Desktop::getInstance().getMainMouseSource(), p, {}, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, &e.content, &e.content, Time(), p, Time(), 1, phase == 1);
         e.contentMouse (me, phase);
     }
-    static int floaters (FreakiePieEditor& e) { return e.floaters.size(); }
-    static void holdPopPump (FreakiePieEditor& e, bool on) { e.popPump.holding = on; }
-    static void startSound (FreakiePieEditor& e) { e.startSoundPump(); }
-    static void releaseSound (FreakiePieEditor& e) { e.releaseSoundPump(); }
-    static void setNext (FreakiePieEditor& e, float s) { e.nextSemis = s; }
-    static void rain (FreakiePieEditor& e, bool on) { e.rainValue = on ? 1.0f : 0.0f; }
-    static void cloudTo (FreakiePieEditor& e, Point<float> at) { e.skyClouds[0].p = at; }
-    static std::vector<FreakiePieEditor::SkyCloud> cloudsAway (FreakiePieEditor& e)
+    static int floaters (BalloonEditor& e) { return e.floaters.size(); }
+    static void holdPopPump (BalloonEditor& e, bool on) { e.popPump.holding = on; }
+    static void startSound (BalloonEditor& e) { e.startSoundPump(); }
+    static void releaseSound (BalloonEditor& e) { e.releaseSoundPump(); }
+    static void setNext (BalloonEditor& e, float s) { e.nextSemis = s; }
+    static void rain (BalloonEditor& e, bool on) { e.rainValue = on ? 1.0f : 0.0f; }
+    static void cloudTo (BalloonEditor& e, Point<float> at) { e.skyClouds[0].p = at; }
+    static std::vector<BalloonEditor::SkyCloud> cloudsAway (BalloonEditor& e)
     {
         auto saved = e.skyClouds;
         for (auto& c : e.skyClouds) { c.p = { -2000.0f, 100.0f }; c.vx = 0.0f; }
         return saved;
     }
-    static void cloudsBack (FreakiePieEditor& e, const std::vector<FreakiePieEditor::SkyCloud>& saved) { e.skyClouds = saved; }
-    static float cloudVis (FreakiePieEditor& e) { return e.cloudVis; }
-    static float flash (FreakiePieEditor& e) { return e.flash; }
-    static Rectangle<float> rainboomButton (FreakiePieEditor& e) { return e.rainboomButton; }
-    static bool rainboomShowing (FreakiePieEditor& e) { return e.rainboomLayer->isVisible(); }
-    static Point<float> boomAt (FreakiePieEditor& e) { return e.boomScene.at; }
-    static void throwBalloon (FreakiePieEditor& e, Floater& f, Point<float> v) { f.flickVel = v; e.rainboomFromThrow (f); }
-    static uint32_t lent (FreakiePieEditor& e) { return e.lentShown; }
+    static void cloudsBack (BalloonEditor& e, const std::vector<BalloonEditor::SkyCloud>& saved) { e.skyClouds = saved; }
+    static float cloudVis (BalloonEditor& e) { return e.cloudVis; }
+    static float flash (BalloonEditor& e) { return e.flash; }
+    static Rectangle<float> rainboomButton (BalloonEditor& e) { return e.rainboomButton; }
+    static bool rainboomShowing (BalloonEditor& e) { return e.rainboomLayer->isVisible(); }
+    static Point<float> boomAt (BalloonEditor& e) { return e.boomScene.at; }
+    static void throwBalloon (BalloonEditor& e, Floater& f, Point<float> v) { f.flickVel = v; e.rainboomFromThrow (f); }
+    static uint32_t lent (BalloonEditor& e) { return e.lentShown; }
     // a click goes to whatever is on top there: the weather row, the order row, or else the room itself
     static void press (Component& c, Point<float> local, int clicks = 1)
     {
         MouseEvent me (Desktop::getInstance().getMainMouseSource(), local, {}, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, &c, &c, Time(), local, Time(), clicks, false);
         c.mouseDown (me); c.mouseUp (me);
     }
-    static bool clickAt (FreakiePieEditor& e, Rectangle<float> r)
+    static bool clickAt (BalloonEditor& e, Rectangle<float> r)
     {
         const auto p = r.getCentre();
         for (Component* c : { (Component*) e.presetStrip.get(), (Component*) e.cardPanel.get(), (Component*) e.fadePopup.get(), (Component*) e.orderRow.get(), (Component*) e.weatherBar.get() })
@@ -243,43 +243,43 @@ struct FreakieTestAccess
         mouse (e, p, 0); mouse (e, p, 2);
         return true;
     }
-    static Rectangle<float> rainButton (FreakiePieEditor& e) { return e.cloudButton; }
-    static Component& content (FreakiePieEditor& e) { return e.content; }
-    static Component& weatherRow (FreakiePieEditor& e) { return *e.weatherBar; }
-    static Rectangle<float> orderDie (FreakiePieEditor& e) { return e.orderRow->dieArea() + e.orderRow->getPosition().toFloat(); }
-    static PresetStrip& strip (FreakiePieEditor& e) { return *e.presetStrip; }
-    static Component& presetBox (FreakiePieEditor& e) { return e.presetBox; }
-    static Rectangle<float> cloudyButton (FreakiePieEditor& e) { return e.cloudyButton; }
-    static Rectangle<float> bypassButton (FreakiePieEditor& e) { return e.bypassButton; }
-    static Rectangle<float> snowButton (FreakiePieEditor& e) { return e.snowButton; }
-    static Rectangle<float> heatButton (FreakiePieEditor& e) { return e.heatButton; }
-    static Rectangle<float> autoButton (FreakiePieEditor& e) { return e.autoButton; }
-    static float meltVis (FreakiePieEditor& e) { return e.meltVis; }
-    static int flakes (FreakiePieEditor& e) { return (int) e.flakes.size(); }
+    static Rectangle<float> rainButton (BalloonEditor& e) { return e.cloudButton; }
+    static Component& content (BalloonEditor& e) { return e.content; }
+    static Component& weatherRow (BalloonEditor& e) { return *e.weatherBar; }
+    static Rectangle<float> orderDie (BalloonEditor& e) { return e.orderRow->dieArea() + e.orderRow->getPosition().toFloat(); }
+    static PresetStrip& strip (BalloonEditor& e) { return *e.presetStrip; }
+    static Component& presetBox (BalloonEditor& e) { return e.presetBox; }
+    static Rectangle<float> cloudyButton (BalloonEditor& e) { return e.cloudyButton; }
+    static Rectangle<float> bypassButton (BalloonEditor& e) { return e.bypassButton; }
+    static Rectangle<float> snowButton (BalloonEditor& e) { return e.snowButton; }
+    static Rectangle<float> heatButton (BalloonEditor& e) { return e.heatButton; }
+    static Rectangle<float> autoButton (BalloonEditor& e) { return e.autoButton; }
+    static float meltVis (BalloonEditor& e) { return e.meltVis; }
+    static int flakes (BalloonEditor& e) { return (int) e.flakes.size(); }
     // find a parameter balloon by its label
-    static Balloon* byLabel (FreakiePieEditor& e, const String& label)
+    static Balloon* byLabel (BalloonEditor& e, const String& label)
     {
         for (int i = 0; i < e.numParamBalloons; ++i)
             if (auto* b = dynamic_cast<Balloon*> (e.floaters[i])) if (b->label == label) return b;
         return nullptr;
     }
     // hold the pin with its tip on a point
-    static void pinAt (FreakiePieEditor& e, Point<float> tipPoint, bool held)
+    static void pinAt (BalloonEditor& e, Point<float> tipPoint, bool held)
     {
         e.pin->dragging = held;
         if (held) { e.pin->pos = tipPoint - (e.pin->tip() - e.pin->pos); e.pin->place(); }
     }
-    static void openBubble (FreakiePieEditor& e, SoundBalloon* sb) { e.showPitchBubble (sb); e.pitchBubble->field.setText ("+12", false); }
-    static void closeBubble (FreakiePieEditor& e) { e.pitchBubble->close(); }
-    static float pinHomeDistance (FreakiePieEditor& e) { return e.pin->pos.getDistanceFrom (e.pin->home); }
-    static SoundBalloon* firstSound (FreakiePieEditor& e)
+    static void openBubble (BalloonEditor& e, SoundBalloon* sb) { e.showPitchBubble (sb); e.pitchBubble->field.setText ("+12", false); }
+    static void closeBubble (BalloonEditor& e) { e.pitchBubble->close(); }
+    static float pinHomeDistance (BalloonEditor& e) { return e.pin->pos.getDistanceFrom (e.pin->home); }
+    static SoundBalloon* firstSound (BalloonEditor& e)
     {
         for (int i = e.numParamBalloons; i < e.floaters.size(); ++i)
             if (auto* sb = dynamic_cast<SoundBalloon*> (e.floaters[i])) if (sb->alive) return sb;
         return nullptr;
     }
     // type into the pitch bubble of the first caught sound, return its pitch afterwards
-    static float typePitch (FreakiePieEditor& e, const String& text)
+    static float typePitch (BalloonEditor& e, const String& text)
     {
         SoundBalloon* sb = nullptr;
         for (int i = e.numParamBalloons; i < e.floaters.size(); ++i)
@@ -298,7 +298,7 @@ static int dumpForManual (const char* dir)
 {
     const File out (dir);
     out.createDirectory();
-    FreakiePieProcessor p;
+    BalloonProcessor p;
     Array<var> params;
     for (auto* ap : p.getParameters())
         if (auto* r = dynamic_cast<RangedAudioParameter*> (ap))
@@ -336,14 +336,14 @@ static int dumpForManual (const char* dir)
 // NEW_SHOTS=<folder>: pictures of the newer weather and the gumball machine
 static int newShots (const char* dir)
 {
-    FreakiePieProcessor::rememberLastState = false;
+    BalloonProcessor::rememberLastState = false;
     const File out (File::getCurrentWorkingDirectory().getChildFile (String (dir)));
     out.createDirectory();
-    FreakiePieProcessor p;
+    BalloonProcessor p;
     p.setRateAndBufferSizeDetails (48000.0, 512);
     p.prepareToPlay (48000.0, 512);
-    std::unique_ptr<FreakiePieEditor> ed (dynamic_cast<FreakiePieEditor*> (p.createEditor()));
-    ed->setSize (FreakiePieEditor::designW, FreakiePieEditor::designH);
+    std::unique_ptr<BalloonEditor> ed (dynamic_cast<BalloonEditor*> (p.createEditor()));
+    ed->setSize (BalloonEditor::designW, BalloonEditor::designH);
     Random r (7);
     double ph = 0.0;
     auto play = [&] (float seconds)
@@ -362,7 +362,7 @@ static int newShots (const char* dir)
                 buf.setSample (0, i, x); buf.setSample (1, i, x);
             }
             p.processBlock (buf, midi);
-            if (b % 6 == 0) FreakieTestAccess::run (*ed, 1.0f / 60.0f * 4.0f);
+            if (b % 6 == 0) BalloonTestAccess::run (*ed, 1.0f / 60.0f * 4.0f);
         }
     };
     auto set = [&] (const char* id, float v) { if (auto* prm = p.apvts.getParameter (id)) prm->setValueNotifyingHost (v); };
@@ -382,12 +382,12 @@ static int newShots (const char* dir)
     set (ids::hail, 0.0f); set (ids::cloudy, 0.0f); play (18.0f);   // (a rainbow needs 20 s of rain behind it)
     set (ids::rain, 0.0f); set (ids::aurora, 1.0f); play (6.0f); shot ("sky_rainbow");
     set (ids::aurora, 0.0f); play (1.0f);
-    FreakieTestAccess::openGumballs (*ed); FreakieTestAccess::run (*ed, 1.0f); shot ("menu_gumballs");
-    FreakieTestAccess::buy (*ed, 1, true); FreakieTestAccess::buy (*ed, FreakieTestAccess::stutterItem, true);
-    FreakieTestAccess::run (*ed, 0.12f); shot ("menu_popping");
-    FreakieTestAccess::run (*ed, 1.0f); shot ("menu_bought");
-    for (int e = 0; e < fp::StoreFX::kNum; ++e) FreakieTestAccess::buy (*ed, e, true);
-    FreakieTestAccess::run (*ed, 1.5f); shot ("menu_everything");
+    BalloonTestAccess::openGumballs (*ed); BalloonTestAccess::run (*ed, 1.0f); shot ("menu_gumballs");
+    BalloonTestAccess::buy (*ed, 1, true); BalloonTestAccess::buy (*ed, BalloonTestAccess::stutterItem, true);
+    BalloonTestAccess::run (*ed, 0.12f); shot ("menu_popping");
+    BalloonTestAccess::run (*ed, 1.0f); shot ("menu_bought");
+    for (int e = 0; e < fp::StoreFX::kNum; ++e) BalloonTestAccess::buy (*ed, e, true);
+    BalloonTestAccess::run (*ed, 1.5f); shot ("menu_everything");
     ed.reset();
     return 0;
 }
@@ -399,19 +399,19 @@ int main (int argc, char** argv)
     if (auto* md = std::getenv ("MANUAL_DUMP")) return dumpForManual (md);
     if (auto* ns = std::getenv ("NEW_SHOTS")) return newShots (ns);
     int fails = 0;
-    FreakiePieProcessor::rememberLastState = false;   // start every test instance from the defaults
+    BalloonProcessor::rememberLastState = false;   // start every test instance from the defaults
 
     // TRIXIE_MOVIE=<folder>: record one of Trixie's visits (a noisy one), 30 frames a second plus its sound
     if (auto* dir = std::getenv ("TRIXIE_MOVIE"))
     {
         const File out (dir);
         out.createDirectory();
-        FreakiePieProcessor p;
+        BalloonProcessor p;
         p.setPlayConfigDetails (2, 2, 48000, 320);
         p.prepareToPlay (48000, 320);
         std::unique_ptr<AudioProcessorEditor> ed (p.createEditor());
-        auto& e = *dynamic_cast<FreakiePieEditor*> (ed.get());
-        ed->setSize (FreakiePieEditor::designW, FreakiePieEditor::designH);
+        auto& e = *dynamic_cast<BalloonEditor*> (ed.get());
+        ed->setSize (BalloonEditor::designW, BalloonEditor::designH);
         AudioBuffer<float> blk (2, 320), sound (2, 48000 * 10); MidiBuffer mm;
         sound.clear();
         int at = 0, frame = 0;
@@ -423,7 +423,7 @@ int main (int argc, char** argv)
                 p.processBlock (blk, mm);
                 if (keep && at + 320 <= sound.getNumSamples()) { for (int c = 0; c < 2; ++c) sound.copyFrom (c, at, blk, c, 0, 320); at += 320; }
             }
-            FreakieTestAccess::runExact (e, 1.0f / 30.0f);
+            BalloonTestAccess::runExact (e, 1.0f / 30.0f);
             if (keep)
             {
                 auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
@@ -433,9 +433,9 @@ int main (int argc, char** argv)
         };
         for (int i = 0; i < 150; ++i) tick (false);   // let the bouquet settle
         for (int i = 0; i < 30; ++i) tick (true);     // a second of the shop as it is
-        FreakieTestAccess::trixie (e);
-        FreakieTestAccess::trixieNoisy (e);
-        FreakieTestAccess::trixieGifts (e, 2);
+        BalloonTestAccess::trixie (e);
+        BalloonTestAccess::trixieNoisy (e);
+        BalloonTestAccess::trixieGifts (e, 2);
         for (int i = 0; i < 9 * 30; ++i) tick (true); // her visit, and a moment after
         File wavFile = out.getChildFile ("sound.wav");
         wavFile.deleteFile();
@@ -449,7 +449,7 @@ int main (int argc, char** argv)
     // presets: each one loads, stays finite; the feedback ones keep singing after the input stops,
     // the stretch ones use long, sparse sine grains
     {
-        FreakiePieProcessor p;
+        BalloonProcessor p;
         p.setPlayConfigDetails (2, 2, 48000, 512);
         p.prepareToPlay (48000, 512);
         AudioBuffer<float> b (2, 512); MidiBuffer mm;
@@ -492,7 +492,7 @@ int main (int argc, char** argv)
         p.setCurrentProgram (3);
         for (int i = 0; i < fp::ChalkShape::N; ++i) p.chalk.set (i, i % 2 == 0 ? 1.0f : 0.25f);
         MemoryBlock mb; p.getStateInformation (mb);
-        FreakiePieProcessor q;
+        BalloonProcessor q;
         q.setStateInformation (mb.getData(), (int) mb.getSize());
         bool same = true;
         for (int i = 0; i < fp::ChalkShape::N; ++i) same = same && std::abs (q.chalk.v[(size_t) i].load() - p.chalk.v[(size_t) i].load()) < 1.0e-3f;
@@ -504,7 +504,7 @@ int main (int argc, char** argv)
 
     // the main output never clips: a hot input with the main feedback all the way up stays under the ceiling
     {
-        FreakiePieProcessor p;
+        BalloonProcessor p;
         p.setPlayConfigDetails (2, 2, 48000, 512);
         p.prepareToPlay (48000, 512);
         *p.apvts.getRawParameterValue (ids::masterFb) = 1.0f;
@@ -537,7 +537,7 @@ int main (int argc, char** argv)
     {
         auto thd = [] (float amp, float& levGain, float& limGain)
         {
-            FreakiePieProcessor p;
+            BalloonProcessor p;
             p.setPlayConfigDetails (2, 2, 48000, 512);
             p.prepareToPlay (48000, 512);
             for (auto* id : { ids::sgMix, ids::psMix, ids::grMix, ids::rvMix, ids::masterFb, ids::psFeedback })
@@ -578,26 +578,26 @@ int main (int argc, char** argv)
 
     // the last patch you had open comes back in a new instance (all the parameters, the drawings, the preset)
     {
-        const auto file = File::getSpecialLocation (File::tempDirectory).getChildFile ("freakiepie_last_patch_test.xml");
+        const auto file = File::getSpecialLocation (File::tempDirectory).getChildFile ("balloon_last_patch_test.xml");
         file.deleteFile();
-        FreakiePieProcessor::lastStateOverride = file;
-        FreakiePieProcessor::rememberLastState = true;
+        BalloonProcessor::lastStateOverride = file;
+        BalloonProcessor::rememberLastState = true;
         bool recalled = false;
         {
-            FreakiePieProcessor a;
+            BalloonProcessor a;
             a.apvts.getParameter (ids::psShift)->setValueNotifyingHost (a.apvts.getParameter (ids::psShift)->convertTo0to1 (-5.0f));
             a.apvts.getParameter (ids::grainsLevel)->setValueNotifyingHost (a.apvts.getParameter (ids::grainsLevel)->convertTo0to1 (0.5f));
             for (int i = 0; i < fp::EqCurve::N; ++i) a.eq.set (i, 0.7f);
             a.eq.fit();
         }   // closing it saves
         {
-            FreakiePieProcessor b;
+            BalloonProcessor b;
             recalled = std::abs (b.apvts.getRawParameterValue (ids::psShift)->load() + 5.0f) < 0.01f
                     && std::abs (b.apvts.getRawParameterValue (ids::grainsLevel)->load() - 0.5f) < 0.01f
                     && std::abs (b.eq.at (0.5f) - 0.7f) < 1e-3f;
         }
-        FreakiePieProcessor::rememberLastState = false;
-        FreakiePieProcessor::lastStateOverride = File();
+        BalloonProcessor::rememberLastState = false;
+        BalloonProcessor::lastStateOverride = File();
         file.deleteFile();
         std::printf ("last patch remembered by a new instance: %d\n", recalled);
         if (! recalled) FAIL_HERE();
@@ -696,7 +696,7 @@ int main (int argc, char** argv)
 
     for (double sr : { 44100.0, 48000.0, 88200.0, 96000.0, 192000.0 })
     {
-        FreakiePieProcessor p;
+        BalloonProcessor p;
         p.setPlayConfigDetails (2, 2, sr, 512);
         p.prepareToPlay (sr, 512);
         *p.apvts.getRawParameterValue (ids::masterFb) = 0.6f;
@@ -721,7 +721,7 @@ int main (int argc, char** argv)
 
     // mono in / stereo out
     {
-        FreakiePieProcessor p;
+        BalloonProcessor p;
         AudioProcessor::BusesLayout l; l.inputBuses.add (AudioChannelSet::mono()); l.outputBuses.add (AudioChannelSet::stereo());
         const bool ok = p.setBusesLayout (l);
         p.prepareToPlay (48000, 256);
@@ -733,7 +733,7 @@ int main (int argc, char** argv)
 
     // state round trip
     {
-        FreakiePieProcessor a, b;
+        BalloonProcessor a, b;
         a.apvts.getParameter (ids::psScale)->setValueNotifyingHost (0.5f);
         a.apvts.getParameter (ids::rvDecay)->setValueNotifyingHost (0.8f);
         MemoryBlock mb; a.getStateInformation (mb);
@@ -746,7 +746,7 @@ int main (int argc, char** argv)
 
     // weather on the master out: rain = gentle lowpass, helium = gentle highpass, off = untouched
     {
-        FreakiePieProcessor p;
+        BalloonProcessor p;
         p.setPlayConfigDetails (2, 2, 48000, 256);
         p.prepareToPlay (48000, 256);
         for (auto* id : { ids::sgMix, ids::psMix, ids::grMix, ids::rvMix, ids::masterFb, ids::psFeedback })
@@ -837,7 +837,7 @@ int main (int argc, char** argv)
     // clouds: thunder rolls pull the rain's lowpass down at random; with rain too, lightning strikes and
     // lends a store effect for a few seconds (without buying it); clear skies again: untouched
     {
-        FreakiePieProcessor p;
+        BalloonProcessor p;
         p.setPlayConfigDetails (2, 2, 48000, 256);
         p.prepareToPlay (48000, 256);
         for (auto* id : { ids::sgMix, ids::psMix, ids::grMix, ids::rvMix, ids::masterFb, ids::psFeedback })
@@ -882,7 +882,7 @@ int main (int argc, char** argv)
     // snow: the output freezes over 5 s (a 440 Hz tone keeps sounding after the input moves to 660 Hz),
     // stays frozen while it snows, and thaws back to the untouched input
     {
-        FreakiePieProcessor p;
+        BalloonProcessor p;
         p.setPlayConfigDetails (2, 2, 48000, 256);
         p.prepareToPlay (48000, 256);
         for (auto* id : { ids::sgMix, ids::psMix, ids::grMix, ids::rvMix, ids::masterFb, ids::psFeedback })
@@ -938,7 +938,7 @@ int main (int argc, char** argv)
         // the fade times: 1 min in is half frozen after 30 s; 5 min out is still 90 % frozen 30 s into the thaw;
         // and shortening the thaw halfway carries on from where it is, without a jump
         {
-            FreakiePieProcessor q;
+            BalloonProcessor q;
             q.setPlayConfigDetails (2, 2, 48000, 256);
             q.prepareToPlay (48000, 256);
             q.apvts.getParameter (ids::snowIn)->setValueNotifyingHost (q.apvts.getParameter (ids::snowIn)->convertTo0to1 (60.0f));
@@ -967,7 +967,7 @@ int main (int argc, char** argv)
         // the 440 lingers for seconds and the 660 creeps in; the level stays near the input's; switched
         // off it fades over 5 s and the output is untouched again
         {
-            FreakiePieProcessor q;
+            BalloonProcessor q;
             q.setPlayConfigDetails (2, 2, 48000, 256);
             q.prepareToPlay (48000, 256);
             for (auto* id : { ids::sgMix, ids::psMix, ids::grMix, ids::rvMix, ids::masterFb, ids::psFeedback })
@@ -1058,7 +1058,7 @@ int main (int argc, char** argv)
         }
         // auto weather in the plug-in: switched on, time passing moves the switches; switched off, it leaves them
         {
-            FreakiePieProcessor q;
+            BalloonProcessor q;
             q.apvts.getParameter (ids::autoWeather)->setValueNotifyingHost (1.0f);
             q.autoWeatherStep (0.0);
             int flips = 0;
@@ -1079,7 +1079,7 @@ int main (int argc, char** argv)
         }
         // the way in stays smooth: no dip while the snow builds (a slow crossfade against the late resynthesis would cancel)
         {
-            FreakiePieProcessor q;
+            BalloonProcessor q;
             q.setPlayConfigDetails (2, 2, 48000, 256);
             q.prepareToPlay (48000, 256);
             for (auto* id : { ids::sgMix, ids::psMix, ids::grMix, ids::rvMix, ids::masterFb, ids::psFeedback })
@@ -1103,7 +1103,7 @@ int main (int argc, char** argv)
         }
         // frozen noise is smooth: its loudness, measured every 10 ms, barely moves (no flutter or loop)
         {
-            FreakiePieProcessor q;
+            BalloonProcessor q;
             q.setPlayConfigDetails (2, 2, 48000, 256);
             q.prepareToPlay (48000, 256);
             for (auto* id : { ids::sgMix, ids::psMix, ids::grMix, ids::rvMix, ids::masterFb, ids::psFeedback })
@@ -1152,7 +1152,7 @@ int main (int argc, char** argv)
     // the gumball machine: with no host clock it keeps its own 120 BPM; at full stutter it fires on most
     // steps and uses every kind of event, stays finite and under the ceiling, and at zero leaves the sound alone
     {
-        FreakiePieProcessor p;
+        BalloonProcessor p;
         p.setPlayConfigDetails (2, 2, 48000, 256);
         p.prepareToPlay (48000, 256);
         for (auto* id : { ids::sgMix, ids::psMix, ids::grMix, ids::rvMix, ids::masterFb, ids::psFeedback })
@@ -1226,18 +1226,33 @@ int main (int argc, char** argv)
     {
         for (float amount : { 0.6f, 0.0f })
         {
-            FreakiePieProcessor a;
+            BalloonProcessor a;
             *a.apvts.getRawParameterValue (ids::stAmount) = amount;
             auto xml = a.apvts.copyState().createXml();
             for (auto* e : xml->getChildWithTagNameIterator ("PARAM"))
                 if (e->getStringAttribute ("id") == ids::stOwned) { xml->removeChildElement (e, true); break; }
             MemoryBlock mb; AudioProcessor::copyXmlToBinary (*xml, mb);
-            FreakiePieProcessor b;
+            BalloonProcessor b;
             b.setStateInformation (mb.getData(), (int) mb.getSize());
             const bool owned = *b.apvts.getRawParameterValue (ids::stOwned) > 0.5f;
             std::printf ("old session, stutter at %.1f -> %s\n", amount, owned ? "bought" : "still in the store");
             if (owned != (amount > 0.0f)) FAIL_HERE();
         }
+    }
+
+    // a session saved while the state still had its older name comes back whole
+    {
+        BalloonProcessor a;
+        *a.apvts.getRawParameterValue (ids::stAmount) = 0.6f;
+        auto xml = a.apvts.copyState().createXml();
+        xml->setTagName ("OlderStateName");
+        MemoryBlock mb; AudioProcessor::copyXmlToBinary (*xml, mb);
+        BalloonProcessor b;
+        b.setStateInformation (mb.getData(), (int) mb.getSize());
+        const float got = *b.apvts.getRawParameterValue (ids::stAmount);
+        const bool tagNow = b.apvts.state.getType() == a.apvts.state.getType();
+        std::printf ("session under an older state name: stutter 0.6 -> %.2f, state renamed %d\n", got, (int) tagNow);
+        if (std::abs (got - 0.6f) > 0.001f || ! tagNow) FAIL_HERE();
     }
 
     // the spectral smear's tilt: up brightens it, down darkens it, and on pink noise it stays about as loud
@@ -1294,7 +1309,7 @@ int main (int argc, char** argv)
     {
         auto grainsHear = [&] (float pos)
         {
-            FreakiePieProcessor p;
+            BalloonProcessor p;
             p.setPlayConfigDetails (2, 2, 48000, 256);
             p.prepareToPlay (48000, 256);
             for (auto* id : { ids::sgMix, ids::psMix, ids::rvMix, ids::masterFb, ids::psFeedback, ids::grRandOct, ids::grPosRand })
@@ -1353,9 +1368,9 @@ int main (int argc, char** argv)
     // the shelf: the order changes the sound (pitch an octave up then the ring mod gives 880 x 987.8 Hz tones;
     // the ring mod first and the pitch after doesn't), a new order fades in without a click, and it's saved
     {
-        auto run = [&] (const FreakiePieProcessor::Order& order, double& at1868, float& biggestJump, bool swapHalfway)
+        auto run = [&] (const BalloonProcessor::Order& order, double& at1868, float& biggestJump, bool swapHalfway)
         {
-            FreakiePieProcessor p;
+            BalloonProcessor p;
             p.setPlayConfigDetails (2, 2, 48000, 256);
             p.prepareToPlay (48000, 256);
             for (auto* id : { ids::sgMix, ids::grMix, ids::rvMix, ids::masterFb, ids::psFeedback })
@@ -1394,12 +1409,12 @@ int main (int argc, char** argv)
             at1868 = 0.0;
             for (double f = 1830.0; f <= 1905.0; f += 5.0) at1868 = std::max (at1868, toneAmp (rec, f));
             MemoryBlock mb; p.getStateInformation (mb);
-            FreakiePieProcessor q; q.setStateInformation (mb.getData(), (int) mb.getSize());
+            BalloonProcessor q; q.setStateInformation (mb.getData(), (int) mb.getSize());
             return q.getShelfOrder() == p.getShelfOrder();
         };
         using E = fp::Engine;
-        FreakiePieProcessor::Order pitchThenRing { E::slotSpectral, E::slotPitch, E::slotStore + fp::StoreFX::ringMod, E::slotGrains, E::slotReverb, E::slotStutter };
-        FreakiePieProcessor::Order ringThenPitch { E::slotSpectral, E::slotStore + fp::StoreFX::ringMod, E::slotPitch, E::slotGrains, E::slotReverb, E::slotStutter };
+        BalloonProcessor::Order pitchThenRing { E::slotSpectral, E::slotPitch, E::slotStore + fp::StoreFX::ringMod, E::slotGrains, E::slotReverb, E::slotStutter };
+        BalloonProcessor::Order ringThenPitch { E::slotSpectral, E::slotStore + fp::StoreFX::ringMod, E::slotPitch, E::slotGrains, E::slotReverb, E::slotStutter };
         for (size_t i = 6; i < pitchThenRing.size(); ++i) pitchThenRing[i] = ringThenPitch[i] = -1;   // (filled in with the rest)
         double a1, a2, a3; float j1, j2, j3;
         const bool saved = run (pitchThenRing, a1, j1, false);
@@ -1415,7 +1430,7 @@ int main (int argc, char** argv)
     {
         auto play = [&] (uint32_t seed, int zaps, float shift, std::vector<float>& out)
         {
-            FreakiePieProcessor p;
+            BalloonProcessor p;
             p.setPlayConfigDetails (2, 2, 48000, 256);
             p.prepareToPlay (48000, 256);
             for (auto* id : { ids::sgMix, ids::grMix, ids::rvMix, ids::masterFb, ids::psFeedback })
@@ -1466,7 +1481,7 @@ int main (int argc, char** argv)
     // the master EQ drawn on the chalkboard: a bump at 1 kHz lifts 1 kHz and leaves 100 Hz alone, the
     // fitted bands follow the drawing, flat again is bit-exact, and the drawing travels with the session
     {
-        FreakiePieProcessor p;
+        BalloonProcessor p;
         p.setPlayConfigDetails (2, 2, 48000, 256);
         p.prepareToPlay (48000, 256);
         for (auto* id : { ids::sgMix, ids::psMix, ids::grMix, ids::rvMix, ids::masterFb, ids::psFeedback })
@@ -1506,7 +1521,7 @@ int main (int argc, char** argv)
             const double t = k / 40.0;
             fitErr = jmax (fitErr, std::abs (p.eq.actualDb (fp::EqCurve::freqAt (t)) - p.eq.dbAt ((float) t)));
         }
-        FreakiePieProcessor q;
+        BalloonProcessor q;
         MemoryBlock mb; p.getStateInformation (mb); q.setStateInformation (mb.getData(), (int) mb.getSize());
         const bool travels = std::abs (q.eq.at (0.5f) - p.eq.at (0.5f)) < 1e-3f && std::abs (q.eq.bandDb[8].load() - p.eq.bandDb[8].load()) < 0.05f && ! q.eq.isFlat();
         p.eq.flatten(); p.eq.fit();
@@ -1519,7 +1534,7 @@ int main (int argc, char** argv)
 
     // playable balloons: inflation squeak, loud pop, and a sound balloon that records, filters, freezes, pitches
     {
-        FreakiePieProcessor p;
+        BalloonProcessor p;
         p.setPlayConfigDetails (2, 2, 48000, 256);
         p.prepareToPlay (48000, 256);
         for (auto* id : { ids::sgMix, ids::psMix, ids::grMix, ids::rvMix, ids::masterFb, ids::psFeedback })
@@ -1838,21 +1853,21 @@ int main (int argc, char** argv)
 
     // the bouquet: it settles, a balloon dragged to the floor floats back up, a thrown one stays in the window
     {
-        FreakiePieProcessor p;
+        BalloonProcessor p;
         p.prepareToPlay (48000, 512);
         std::unique_ptr<AudioProcessorEditor> ed (p.createEditor());
-        auto& e = *dynamic_cast<FreakiePieEditor*> (ed.get());
-        ed->setSize (FreakiePieEditor::designW, FreakiePieEditor::designH);
-        FreakieTestAccess::run (e, 6.0f);
+        auto& e = *dynamic_cast<BalloonEditor*> (ed.get());
+        ed->setSize (BalloonEditor::designW, BalloonEditor::designH);
+        BalloonTestAccess::run (e, 6.0f);
 
         bool allAbove = true;
-        for (int i = 0; i < FreakieTestAccess::count (e); ++i)
-            if (FreakieTestAccess::balloon (e, i).alive)
-                allAbove &= FreakieTestAccess::balloon (e, i).pos.y < FreakieTestAccess::bow (e).y - 60.0f;
+        for (int i = 0; i < BalloonTestAccess::count (e); ++i)
+            if (BalloonTestAccess::balloon (e, i).alive)
+                allAbove &= BalloonTestAccess::balloon (e, i).pos.y < BalloonTestAccess::bow (e).y - 60.0f;
         std::printf ("bouquet settled above the bow: %d\n", allAbove);
         if (! allAbove) FAIL_HERE();
 
-        const String base (argc > 1 ? argv[1] : "freakiepie_ui");
+        const String base (argc > 1 ? argv[1] : "balloon_ui");
         auto shoot = [&] (const String& suffix)
         {
             auto img = ed->createComponentSnapshot (ed->getLocalBounds(), true, 1.0f);
@@ -1866,7 +1881,7 @@ int main (int argc, char** argv)
 
         // the octave balloon: a trackpad swipe and a mouse-wheel notch both move it a whole octave
         {
-            auto* oct = FreakieTestAccess::byLabel (e, "octave");
+            auto* oct = BalloonTestAccess::byLabel (e, "octave");
             auto* prm = p.apvts.getRawParameterValue (ids::grOctave);
             const float start = prm->load();
             MouseWheelDetails swipe; swipe.deltaX = 0; swipe.deltaY = 0.05f; swipe.isReversed = false; swipe.isSmooth = true; swipe.isInertial = false;
@@ -1880,80 +1895,80 @@ int main (int argc, char** argv)
         }
 
         // pull "shift" down to the floor and let go
-        auto& b = FreakieTestAccess::balloon (e, 2);
+        auto& b = BalloonTestAccess::balloon (e, 2);
         const float restY = b.pos.y;
         b.dragging = true; b.dragTarget = { 200.0f, 480.0f };
-        FreakieTestAccess::run (e, 0.4f);
+        BalloonTestAccess::run (e, 0.4f);
         shoot ("_dragged.png");
         b.dragging = false;
-        FreakieTestAccess::run (e, 4.0f);
-        const bool floated = b.pos.y < FreakieTestAccess::bow (e).y - 150.0f;   // well up off the floor again
+        BalloonTestAccess::run (e, 4.0f);
+        const bool floated = b.pos.y < BalloonTestAccess::bow (e).y - 150.0f;   // well up off the floor again
         std::printf ("dragged-down balloon floated back up: %d (rest y %.0f, after release y %.0f)\n", floated, restY, b.pos.y);
         if (! floated) FAIL_HERE();
 
         // throw one hard
-        auto& c = FreakieTestAccess::balloon (e, 0);
+        auto& c = BalloonTestAccess::balloon (e, 0);
         c.vel = { 4000.0f, -3000.0f };
         bool inside = true;
         for (int k = 0; k < 120; ++k)
         {
-            FreakieTestAccess::run (e, 1.0f / 60.0f);
-            inside &= c.pos.x >= 0 && c.pos.x <= FreakiePieEditor::designW && c.pos.y >= 0 && c.pos.y <= FreakiePieEditor::designH;
+            BalloonTestAccess::run (e, 1.0f / 60.0f);
+            inside &= c.pos.x >= 0 && c.pos.x <= BalloonEditor::designW && c.pos.y >= 0 && c.pos.y <= BalloonEditor::designH;
         }
         std::printf ("thrown balloon stayed in the window: %d\n", inside);
         if (! inside) FAIL_HERE();
 
         // pumps: holding the pop pump for 13 s must burst a balloon (it pops somewhere in 5..12 s)
         const int popsBefore = p.balloonFX.popRequests.load();
-        FreakieTestAccess::holdPopPump (e, true);
-        FreakieTestAccess::run (e, 13.0f);
+        BalloonTestAccess::holdPopPump (e, true);
+        BalloonTestAccess::run (e, 13.0f);
         const bool popped = p.balloonFX.popRequests.load() > popsBefore;
         std::printf ("pop pump burst a balloon within 13 s: %d\n", popped);
         if (! popped) FAIL_HERE();
-        FreakieTestAccess::run (e, 3.0f);      // keep it inflating for the picture
+        BalloonTestAccess::run (e, 3.0f);      // keep it inflating for the picture
         shoot ("_pumping.png");
-        FreakieTestAccess::holdPopPump (e, false);
+        BalloonTestAccess::holdPopPump (e, false);
 
         // catch two sounds: the second at +7, they float off on the sound bow and play frozen
-        const int before = FreakieTestAccess::floaters (e);
-        FreakieTestAccess::startSound (e);
-        FreakieTestAccess::run (e, 2.0f);
-        FreakieTestAccess::releaseSound (e);
-        FreakieTestAccess::setNext (e, 7.0f);
-        FreakieTestAccess::startSound (e);
-        FreakieTestAccess::run (e, 3.0f);
+        const int before = BalloonTestAccess::floaters (e);
+        BalloonTestAccess::startSound (e);
+        BalloonTestAccess::run (e, 2.0f);
+        BalloonTestAccess::releaseSound (e);
+        BalloonTestAccess::setNext (e, 7.0f);
+        BalloonTestAccess::startSound (e);
+        BalloonTestAccess::run (e, 3.0f);
         shoot ("_catching.png");
-        FreakieTestAccess::releaseSound (e);
-        FreakieTestAccess::run (e, 3.0f);
-        const bool caught = FreakieTestAccess::floaters (e) == before + 2
+        BalloonTestAccess::releaseSound (e);
+        BalloonTestAccess::run (e, 3.0f);
+        const bool caught = BalloonTestAccess::floaters (e) == before + 2
                          && p.balloonFX.voice[0].mode.load() == 2 && p.balloonFX.voice[1].mode.load() == 2
                          && std::abs (p.balloonFX.voice[1].semis.load() - 7.0f) < 0.01f;
         std::printf ("two sound balloons caught and frozen (second at +7): %d\n", caught);
         if (! caught) FAIL_HERE();
 
         // typing pitches into the bubble
-        const float t1 = FreakieTestAccess::typePitch (e, "+5"), t2 = FreakieTestAccess::typePitch (e, "-13"),
-                    t3 = FreakieTestAccess::typePitch (e, "7"), t4 = FreakieTestAccess::typePitch (e, "99"),
-                    t5 = FreakieTestAccess::typePitch (e, "+");
+        const float t1 = BalloonTestAccess::typePitch (e, "+5"), t2 = BalloonTestAccess::typePitch (e, "-13"),
+                    t3 = BalloonTestAccess::typePitch (e, "7"), t4 = BalloonTestAccess::typePitch (e, "99"),
+                    t5 = BalloonTestAccess::typePitch (e, "+");
         std::printf ("typed pitches: +5 -> %+.0f, -13 -> %+.0f, 7 -> %+.0f, 99 -> %+.0f, junk keeps %+.0f\n", t1, t2, t3, t4, t5);
         if (t1 != 5.0f || t2 != -13.0f || t3 != 7.0f || t4 != 24.0f || t5 != 24.0f) FAIL_HERE();
-        FreakieTestAccess::typePitch (e, "0");
+        BalloonTestAccess::typePitch (e, "0");
 
         // the pin: its tip pops a caught sound (stopping it), only pokes a control balloon, then flies home
         {
-            auto* sb = FreakieTestAccess::firstSound (e);
+            auto* sb = BalloonTestAccess::firstSound (e);
             const int slot = sb != nullptr ? sb->slot : -1;
-            const int before2 = FreakieTestAccess::floaters (e);
-            if (sb != nullptr) FreakieTestAccess::pinAt (e, sb->pos, true);
-            FreakieTestAccess::run (e, 0.1f);
-            const bool poppedIt = sb != nullptr && FreakieTestAccess::floaters (e) == before2 - 1 && p.balloonFX.voice[slot].mode.load() == 0;
-            auto& ctl = FreakieTestAccess::balloon (e, 0);
-            FreakieTestAccess::pinAt (e, ctl.pos, true);
-            FreakieTestAccess::run (e, 0.1f);
-            const bool controlSurvived = FreakieTestAccess::count (e) == 26 + 44 && ctl.alive;   // (26: the spectral tilt joined the blue bunch)
-            FreakieTestAccess::pinAt (e, {}, false);
-            FreakieTestAccess::run (e, 1.5f);
-            const bool home = FreakieTestAccess::pinHomeDistance (e) < 2.0f;
+            const int before2 = BalloonTestAccess::floaters (e);
+            if (sb != nullptr) BalloonTestAccess::pinAt (e, sb->pos, true);
+            BalloonTestAccess::run (e, 0.1f);
+            const bool poppedIt = sb != nullptr && BalloonTestAccess::floaters (e) == before2 - 1 && p.balloonFX.voice[slot].mode.load() == 0;
+            auto& ctl = BalloonTestAccess::balloon (e, 0);
+            BalloonTestAccess::pinAt (e, ctl.pos, true);
+            BalloonTestAccess::run (e, 0.1f);
+            const bool controlSurvived = BalloonTestAccess::count (e) == 26 + 44 && ctl.alive;   // (26: the spectral tilt joined the blue bunch)
+            BalloonTestAccess::pinAt (e, {}, false);
+            BalloonTestAccess::run (e, 1.5f);
+            const bool home = BalloonTestAccess::pinHomeDistance (e) < 2.0f;
             std::printf ("pin: popped a caught sound %d, control balloon only poked %d, flew home %d\n", poppedIt, controlSurvived, home);
             if (! poppedIt || ! controlSurvived || ! home) FAIL_HERE();
         }
@@ -1963,47 +1978,47 @@ int main (int argc, char** argv)
         {
             auto onShelf = [&e]
             {
-                const auto items = FreakieTestAccess::shelfItems (e);
+                const auto items = BalloonTestAccess::shelfItems (e);
                 return std::find (items.begin(), items.end(), (int) fp::Engine::slotStutter) != items.end();
             };
             auto aliveCount = [&e]
             {
                 int n = 0;
-                for (auto* b : FreakieTestAccess::stutterBalloons (e)) n += b != nullptr && b->alive && b->isVisible();
+                for (auto* b : BalloonTestAccess::stutterBalloons (e)) n += b != nullptr && b->alive && b->isVisible();
                 return n;
             };
             const bool before = onShelf(); const int balloonsBefore = aliveCount();
-            FreakieTestAccess::buy (e, FreakieTestAccess::stutterItem, true);
-            FreakieTestAccess::run (e, 1.5f);
+            BalloonTestAccess::buy (e, BalloonTestAccess::stutterItem, true);
+            BalloonTestAccess::run (e, 1.5f);
             const bool bought = onShelf() && *p.apvts.getRawParameterValue (ids::stOwned) > 0.5f; const int balloonsBought = aliveCount();
             shoot ("_gumball_bought.png");
-            FreakieTestAccess::buy (e, FreakieTestAccess::stutterItem, false);
-            FreakieTestAccess::run (e, 0.5f);
+            BalloonTestAccess::buy (e, BalloonTestAccess::stutterItem, false);
+            BalloonTestAccess::run (e, 0.5f);
             const bool gone = ! onShelf() && aliveCount() == 0 && *p.apvts.getRawParameterValue (ids::stOwned) < 0.5f;
             std::printf ("gumball machine in the store: on the shelf before buying %d (%d balloons), bought %d (%d balloons), given back %d\n",
                          before, balloonsBefore, bought, balloonsBought, gone);
             if (before || balloonsBefore != 0 || ! bought || balloonsBought != 4 || ! gone) FAIL_HERE();
         }
-        if (auto* sb = FreakieTestAccess::firstSound (e))
+        if (auto* sb = BalloonTestAccess::firstSound (e))
         {
-            FreakieTestAccess::openBubble (e, sb);
+            BalloonTestAccess::openBubble (e, sb);
             shoot ("_bubble.png");
-            FreakieTestAccess::closeBubble (e);
+            BalloonTestAccess::closeBubble (e);
         }
         {
             // no bubble, no plucks switch: pop sounds is a little switch at the top of the help and reset list, the same size, and a click flips it
-            const auto pops = FreakieTestAccess::popsButton (e);
-            const auto reset = FreakieTestAccess::resetButton (e), help = FreakieTestAccess::helpButton (e);
+            const auto pops = BalloonTestAccess::popsButton (e);
+            const auto reset = BalloonTestAccess::resetButton (e), help = BalloonTestAccess::helpButton (e);
             const bool corner = help.getRight() > 1040.0f && reset.getBottom() < 80.0f;
             const bool placed = pops.getX() == reset.getX() && pops.getWidth() == reset.getWidth() && pops.getHeight() == reset.getHeight()
                                 && pops.getY() < 6.0f && pops.getBottom() <= help.getY() + 0.5f && help.getBottom() <= reset.getY() + 0.5f;
-            FreakieTestAccess::clickAt (e, pops);
+            BalloonTestAccess::clickAt (e, pops);
             const bool flipped = *p.apvts.getRawParameterValue (ids::balloonSfx) < 0.5f;
-            FreakieTestAccess::clickAt (e, pops);
+            BalloonTestAccess::clickAt (e, pops);
             const bool back = *p.apvts.getRawParameterValue (ids::balloonSfx) > 0.5f;
             std::printf ("tokens: %d; pop sounds at the top of the help and reset list in their style %d, click flips it %d and back %d; help and reset in the top right corner %d\n",
-                         FreakieTestAccess::numPills (e), placed, flipped, back, corner);
-            if (FreakieTestAccess::numPills (e) != 1 || ! placed || ! flipped || ! back || ! corner) FAIL_HERE();
+                         BalloonTestAccess::numPills (e), placed, flipped, back, corner);
+            if (BalloonTestAccess::numPills (e) != 1 || ! placed || ! flipped || ! back || ! corner) FAIL_HERE();
         }
         shoot ("_tokens1.png");
         {
@@ -2013,66 +2028,66 @@ int main (int argc, char** argv)
                 prm->setValueNotifyingHost (prm->convertTo0to1 (real));
             };
             setP (ids::balloonSfx, 0.0f); setP (ids::catchFrom, 1.0f); setP (ids::grainsThru, 1.0f);
-            FreakieTestAccess::run (e, 0.4f);
+            BalloonTestAccess::run (e, 0.4f);
             shoot ("_tokens2.png");
             setP (ids::balloonSfx, 1.0f); setP (ids::catchFrom, 0.0f); setP (ids::grainsThru, 0.0f);
         }
         // the menus open inside the window, in the sweet-shop style
         {
-            FreakieTestAccess::showPresetMenu (e);
-            FreakieTestAccess::run (e, 0.2f);
+            BalloonTestAccess::showPresetMenu (e);
+            BalloonTestAccess::run (e, 0.2f);
             shoot ("_preset_menu.png");
             PopupMenu::dismissAllActiveMenus();
         }
         // the store is shelves of balloons now: it opens under the sign, a click on a balloon buys it,
         // a click on it again pops it, and a click anywhere else puts the store away
         {
-            FreakieTestAccess::showStore (e);
-            FreakieTestAccess::run (e, 0.5f);
-            auto& sh = FreakieTestAccess::shelves (e);
+            BalloonTestAccess::showStore (e);
+            BalloonTestAccess::run (e, 0.5f);
+            auto& sh = BalloonTestAccess::shelves (e);
             const bool opened = sh.isVisible() && sh.isOpen();
             const int fx = 2;
-            const bool before = FreakieTestAccess::bought (e, fx);
+            const bool before = BalloonTestAccess::bought (e, fx);
             auto clickTile = [&] (int i) { const auto c = sh.tileArea (i).getCentre(); const MouseEvent me (Desktop::getInstance().getMainMouseSource(), c, {}, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, &sh, &sh, Time(), c, Time(), 1, false); sh.mouseMove (me); sh.mouseDown (me); };
             clickTile (fx);
-            FreakieTestAccess::run (e, 0.3f);
-            const bool boughtIt = FreakieTestAccess::bought (e, fx) != before;
+            BalloonTestAccess::run (e, 0.3f);
+            const bool boughtIt = BalloonTestAccess::bought (e, fx) != before;
             shoot ("_store_shelves.png");
             clickTile (fx);
-            FreakieTestAccess::run (e, 0.3f);
-            const bool poppedIt = FreakieTestAccess::bought (e, fx) == before;
-            FreakieTestAccess::mouse (e, { 300.0f, 300.0f }, 0); FreakieTestAccess::mouse (e, { 300.0f, 300.0f }, 2);
-            FreakieTestAccess::run (e, 0.6f);
+            BalloonTestAccess::run (e, 0.3f);
+            const bool poppedIt = BalloonTestAccess::bought (e, fx) == before;
+            BalloonTestAccess::mouse (e, { 300.0f, 300.0f }, 0); BalloonTestAccess::mouse (e, { 300.0f, 300.0f }, 2);
+            BalloonTestAccess::run (e, 0.6f);
             std::printf ("store shelves: opened %d, click bought %d, click again popped %d, click away closed %d\n", opened, boughtIt, poppedIt, ! sh.isVisible());
             if (! opened || ! boughtIt || ! poppedIt || sh.isVisible()) FAIL_HERE();
         }
         // the order list on the left: hidden until the cursor comes near; drag a pill to move that effect
         {
             p.setShelfOrder (fp::Engine::defaultOrder());
-            FreakieTestAccess::relayout (e);
-            FreakieTestAccess::run (e, 0.2f);
-            auto& list = FreakieTestAccess::orderList (e);
+            BalloonTestAccess::relayout (e);
+            BalloonTestAccess::run (e, 0.2f);
+            auto& list = BalloonTestAccess::orderList (e);
             const bool hidden = list.getRight() <= 0;
-            FreakieTestAccess::showOrder (e);
+            BalloonTestAccess::showOrder (e);
             const bool shown = list.getX() >= 0;
-            const auto before = FreakieTestAccess::shelfItems (e);
+            const auto before = BalloonTestAccess::shelfItems (e);
             const auto chips = list.layout();
             // drag the first (smear) down onto the third's place
-            FreakieTestAccess::drag (list, chips[0].r.getCentre(), chips[2].r.getCentre());
-            const auto after = FreakieTestAccess::shelfItems (e);
+            BalloonTestAccess::drag (list, chips[0].r.getCentre(), chips[2].r.getCentre());
+            const auto after = BalloonTestAccess::shelfItems (e);
             const bool moved = after.size() == before.size() && after[2] == before[0] && after[0] == before[1] && after[1] == before[2];
-            FreakieTestAccess::showOrder (e);
-            FreakieTestAccess::run (e, 0.05f);
-            FreakieTestAccess::showOrder (e);
+            BalloonTestAccess::showOrder (e);
+            BalloonTestAccess::run (e, 0.05f);
+            BalloonTestAccess::showOrder (e);
             shoot ("_order_list.png");
             // and back up to the top
             const auto chips2 = list.layout();
-            FreakieTestAccess::drag (list, chips2[2].r.getCentre(), chips2[0].r.getCentre() - Point<float> (0.0f, 6.0f));
-            const bool back = FreakieTestAccess::shelfItems (e) == before;
-            FreakieTestAccess::showOrder (e);
-            FreakieTestAccess::roll (e);
-            const bool rolled = FreakieTestAccess::shelfItems (e) != before;
-            FreakieTestAccess::asTheyWere (e);
+            BalloonTestAccess::drag (list, chips2[2].r.getCentre(), chips2[0].r.getCentre() - Point<float> (0.0f, 6.0f));
+            const bool back = BalloonTestAccess::shelfItems (e) == before;
+            BalloonTestAccess::showOrder (e);
+            BalloonTestAccess::roll (e);
+            const bool rolled = BalloonTestAccess::shelfItems (e) != before;
+            BalloonTestAccess::asTheyWere (e);
             std::printf ("order list: hidden at first %d, slides in %d, dragging smear to third moved it %d, dragging it back %d, the die rolled a new order %d\n",
                          hidden, shown, moved, back, rolled);
             if (! hidden || ! shown || ! moved || ! back || ! rolled) FAIL_HERE();
@@ -2080,48 +2095,48 @@ int main (int argc, char** argv)
 
         // a sound balloon only goes when you pop it: hold the pump for 15 s, it's still there, let go and it floats off
         {
-            const int before = FreakieTestAccess::floaters (e);
-            FreakieTestAccess::startSound (e);
-            FreakieTestAccess::run (e, 15.0f);
-            const bool stillThere = FreakieTestAccess::soundPumpAlive (e);
-            FreakieTestAccess::releaseSound (e);
-            FreakieTestAccess::run (e, 1.0f);
-            const bool caught = FreakieTestAccess::floaters (e) == before + 1;
-            FreakieTestAccess::run (e, 20.0f);
-            const bool kept = FreakieTestAccess::floaters (e) == before + 1;
+            const int before = BalloonTestAccess::floaters (e);
+            BalloonTestAccess::startSound (e);
+            BalloonTestAccess::run (e, 15.0f);
+            const bool stillThere = BalloonTestAccess::soundPumpAlive (e);
+            BalloonTestAccess::releaseSound (e);
+            BalloonTestAccess::run (e, 1.0f);
+            const bool caught = BalloonTestAccess::floaters (e) == before + 1;
+            BalloonTestAccess::run (e, 20.0f);
+            const bool kept = BalloonTestAccess::floaters (e) == before + 1;
             std::printf ("sound pump held 15 s: still filling %d, caught %d, still there 20 s later %d\n", stillThere, caught, kept);
             if (! stillThere || ! caught || ! kept) FAIL_HERE();
         }
 
         // the balloon store: buy two effects, their balloons come out of the shop tied to their own gift boxes
         {
-            FreakieTestAccess::buy (e, fp::StoreFX::reverb, true);
-            FreakieTestAccess::buy (e, fp::StoreFX::harmonizer, true);
-            FreakieTestAccess::run (e, 6.0f);
-            auto held = FreakieTestAccess::storeBalloonsAlive (e);
-            bool tethered = FreakieTestAccess::boxShown (e, fp::StoreFX::reverb) && FreakieTestAccess::boxShown (e, fp::StoreFX::harmonizer)
-                         && ! FreakieTestAccess::boxShown (e, fp::StoreFX::delay)
-                         && FreakieTestAccess::boxOf (e, fp::StoreFX::reverb).getDistanceFrom (FreakieTestAccess::boxOf (e, fp::StoreFX::harmonizer)) > 40.0f
-                         && std::abs (FreakieTestAccess::boxOf (e, fp::StoreFX::reverb).y - FreakieTestAccess::shelfY()) < 2.0f;   // standing on the shelf, apart
+            BalloonTestAccess::buy (e, fp::StoreFX::reverb, true);
+            BalloonTestAccess::buy (e, fp::StoreFX::harmonizer, true);
+            BalloonTestAccess::run (e, 6.0f);
+            auto held = BalloonTestAccess::storeBalloonsAlive (e);
+            bool tethered = BalloonTestAccess::boxShown (e, fp::StoreFX::reverb) && BalloonTestAccess::boxShown (e, fp::StoreFX::harmonizer)
+                         && ! BalloonTestAccess::boxShown (e, fp::StoreFX::delay)
+                         && BalloonTestAccess::boxOf (e, fp::StoreFX::reverb).getDistanceFrom (BalloonTestAccess::boxOf (e, fp::StoreFX::harmonizer)) > 40.0f
+                         && std::abs (BalloonTestAccess::boxOf (e, fp::StoreFX::reverb).y - BalloonTestAccess::shelfY()) < 2.0f;   // standing on the shelf, apart
             for (auto* b : held)
             {
                 const int fx = b->label.startsWith ("reverb") ? fp::StoreFX::reverb : fp::StoreFX::harmonizer;
-                tethered &= b->pos.getDistanceFrom (FreakieTestAccess::boxOf (e, fx)) < b->stringLength + 80.0f;
+                tethered &= b->pos.getDistanceFrom (BalloonTestAccess::boxOf (e, fx)) < b->stringLength + 80.0f;
             }
             const bool ownedOn = *p.apvts.getRawParameterValue (ids::store (fp::StoreFX::reverb, ids::storeOwned)) > 0.5f;
             shoot ("_store.png");
-            FreakieTestAccess::dumpLayout (e, File::getCurrentWorkingDirectory().getChildFile (base + "_store_layout.json"));
+            BalloonTestAccess::dumpLayout (e, File::getCurrentWorkingDirectory().getChildFile (base + "_store_layout.json"));
             // the pin pops the reverb's balloons (and the reverb goes back on the shelf)
             Balloon* target = nullptr;
             for (auto* bl : held) if (bl->label.startsWith ("reverb")) target = bl;
             if (target != nullptr)
             {
-                for (int k = 0; k < 6; ++k) { FreakieTestAccess::pinAt (e, target->pos, true); FreakieTestAccess::run (e, 1.0f / 60.0f); }
-                FreakieTestAccess::pinAt (e, {}, false);
-                FreakieTestAccess::run (e, 0.5f);
+                for (int k = 0; k < 6; ++k) { BalloonTestAccess::pinAt (e, target->pos, true); BalloonTestAccess::run (e, 1.0f / 60.0f); }
+                BalloonTestAccess::pinAt (e, {}, false);
+                BalloonTestAccess::run (e, 0.5f);
             }
             const bool pinned = target != nullptr && *p.apvts.getRawParameterValue (ids::store (fp::StoreFX::reverb, ids::storeOwned)) < 0.5f;
-            const int afterReturn = (int) FreakieTestAccess::storeBalloonsAlive (e).size();
+            const int afterReturn = (int) BalloonTestAccess::storeBalloonsAlive (e).size();
             std::printf ("store: the pin popped the reverb %d\n", pinned);
             if (! pinned) FAIL_HERE();
             std::printf ("store: bought 2 -> %d balloons on their own gift boxes (tethered %d, param %d), popped one -> %d\n",
@@ -2130,30 +2145,30 @@ int main (int argc, char** argv)
         }
         // the canister: drag it left -> grains through the effects; a plain click still toggles helium
         {
-            const auto t0 = FreakieTestAccess::tank (e).getCentre();
+            const auto t0 = BalloonTestAccess::tank (e).getCentre();
             const float heliumBefore = *p.apvts.getRawParameterValue (ids::helium);
-            FreakieTestAccess::mouse (e, t0, 0);
-            for (int k = 1; k <= 10; ++k) FreakieTestAccess::mouse (e, t0.translated (-15.0f * (float) k, 0.0f), 1);
-            FreakieTestAccess::mouse (e, t0.translated (-150.0f, 0.0f), 2);
+            BalloonTestAccess::mouse (e, t0, 0);
+            for (int k = 1; k <= 10; ++k) BalloonTestAccess::mouse (e, t0.translated (-15.0f * (float) k, 0.0f), 1);
+            BalloonTestAccess::mouse (e, t0.translated (-150.0f, 0.0f), 2);
             const float thru = *p.apvts.getRawParameterValue (ids::grainsThru);
             const bool heliumSame = *p.apvts.getRawParameterValue (ids::helium) == heliumBefore;
-            FreakieTestAccess::run (e, 0.3f);
+            BalloonTestAccess::run (e, 0.3f);
             shoot ("_canister.png");
-            const auto t1 = FreakieTestAccess::tank (e).getCentre();
-            FreakieTestAccess::mouse (e, t1, 0);
-            FreakieTestAccess::mouse (e, t1, 2);
+            const auto t1 = BalloonTestAccess::tank (e).getCentre();
+            BalloonTestAccess::mouse (e, t1, 0);
+            BalloonTestAccess::mouse (e, t1, 2);
             const bool heliumFlipped = *p.apvts.getRawParameterValue (ids::helium) != heliumBefore;
-            FreakieTestAccess::mouse (e, t1, 0); FreakieTestAccess::mouse (e, t1, 2);
+            BalloonTestAccess::mouse (e, t1, 0); BalloonTestAccess::mouse (e, t1, 2);
             std::printf ("canister: dragged left -> through fx %.2f, helium untouched %d; click -> helium toggled %d\n", thru, heliumSame, heliumFlipped);
             if (thru < 0.99f || ! heliumSame || ! heliumFlipped) FAIL_HERE();
             *p.apvts.getRawParameterValue (ids::grainsThru) = 0.0f;
         }
-        FreakieTestAccess::asleepFor (e, 0.0);   // she's awake (asleep, she doesn't hold her umbrella)
-        FreakieTestAccess::rain (e, true);
-        FreakieTestAccess::run (e, 4.0f);
+        BalloonTestAccess::asleepFor (e, 0.0);   // she's awake (asleep, she doesn't hold her umbrella)
+        BalloonTestAccess::rain (e, true);
+        BalloonTestAccess::run (e, 4.0f);
         {
             int bounced = 0;
-            for (int k = 0; k < 80; ++k) { FreakieTestAccess::run (e, 0.05f); bounced = jmax (bounced, FreakieTestAccess::bouncedDrops (e)); }   // (drops land at random: give them 4 s)
+            for (int k = 0; k < 80; ++k) { BalloonTestAccess::run (e, 0.05f); bounced = jmax (bounced, BalloonTestAccess::bouncedDrops (e)); }   // (drops land at random: give them 4 s)
             std::printf ("rain bouncing off Pinkie's umbrella: up to %d drops in the air\n", bounced);
             if (bounced < 1) FAIL_HERE();
         }
@@ -2186,17 +2201,17 @@ int main (int argc, char** argv)
 
         // Pinkie's moods: a pop scares her for a moment; left alone, she falls asleep
         {
-            FreakieTestAccess::rain (e, false);
-            FreakieTestAccess::run (e, 2.0f);
+            BalloonTestAccess::rain (e, false);
+            BalloonTestAccess::run (e, 2.0f);
             e.pop ({ 500.0f, 300.0f }, 0.6f, 0);
-            FreakieTestAccess::run (e, 0.3f);
-            const float sc = FreakieTestAccess::scared (e);
+            BalloonTestAccess::run (e, 0.3f);
+            const float sc = BalloonTestAccess::scared (e);
             shoot ("_scared.png");
-            FreakieTestAccess::run (e, 2.5f);
-            const float calm = FreakieTestAccess::scared (e);
-            FreakieTestAccess::asleepFor (e, 60.0);
-            FreakieTestAccess::run (e, 3.0f);
-            const float zz = FreakieTestAccess::sleepy (e);
+            BalloonTestAccess::run (e, 2.5f);
+            const float calm = BalloonTestAccess::scared (e);
+            BalloonTestAccess::asleepFor (e, 60.0);
+            BalloonTestAccess::run (e, 3.0f);
+            const float zz = BalloonTestAccess::sleepy (e);
             shoot ("_asleep.png");
             std::printf ("pinkie: scared by a pop %.2f, calm again %.2f, asleep when left alone %.2f\n", sc, calm, zz);
             if (sc < 0.8f || calm > 0.1f || zz < 0.8f) FAIL_HERE();
@@ -2204,114 +2219,114 @@ int main (int argc, char** argv)
 
         // helium turns her to crystal (clicking the canister), and back
         {
-            FreakieTestAccess::run (e, 0.5f);   // wake her
-            const auto tc = FreakieTestAccess::tank (e).getCentre();
-            FreakieTestAccess::mouse (e, tc, 0); FreakieTestAccess::mouse (e, tc, 2);
-            FreakieTestAccess::run (e, 1.5f);
-            const float on = FreakieTestAccess::crystal (e);
+            BalloonTestAccess::run (e, 0.5f);   // wake her
+            const auto tc = BalloonTestAccess::tank (e).getCentre();
+            BalloonTestAccess::mouse (e, tc, 0); BalloonTestAccess::mouse (e, tc, 2);
+            BalloonTestAccess::run (e, 1.5f);
+            const float on = BalloonTestAccess::crystal (e);
             shoot ("_crystal.png");
-            FreakieTestAccess::mouse (e, tc, 0); FreakieTestAccess::mouse (e, tc, 2);
-            FreakieTestAccess::run (e, 1.5f);
-            const float off = FreakieTestAccess::crystal (e);
+            BalloonTestAccess::mouse (e, tc, 0); BalloonTestAccess::mouse (e, tc, 2);
+            BalloonTestAccess::run (e, 1.5f);
+            const float off = BalloonTestAccess::crystal (e);
             std::printf ("crystal pinkie: helium on %.2f, helium off %.2f\n", on, off);
             if (on < 0.9f || off > 0.1f) FAIL_HERE();
         }
 
         // the chalkboard: comes forward, takes a drawing, and the grains switch to it
         {
-            FreakieTestAccess::openChalk (e);
-            FreakieTestAccess::run (e, 0.6f);
+            BalloonTestAccess::openChalk (e);
+            BalloonTestAccess::run (e, 0.6f);
             std::vector<Point<float>> stroke;
             for (int k = 0; k <= 40; ++k) { const float u = (float) k / 40.0f; stroke.push_back ({ u, u < 0.1f ? u * 10.0f : 1.0f - 0.9f * u }); }
-            FreakieTestAccess::chalkStroke (e, stroke);
-            FreakieTestAccess::chalkHover (e, 0.62f, 0.55f);
-            FreakieTestAccess::run (e, 0.1f);
+            BalloonTestAccess::chalkStroke (e, stroke);
+            BalloonTestAccess::chalkHover (e, 0.62f, 0.55f);
+            BalloonTestAccess::run (e, 0.1f);
             shoot ("_chalkboard.png");
             const float early = p.chalk.at (0.12f), late = p.chalk.at (0.9f);
             const int shape = roundToInt (p.apvts.getRawParameterValue (ids::grShape)->load());
-            FreakieTestAccess::chalkAway (e);   // put it back
-            FreakieTestAccess::run (e, 0.6f);
+            BalloonTestAccess::chalkAway (e);   // put it back
+            BalloonTestAccess::run (e, 0.6f);
             std::printf ("chalkboard: drawn shape %.2f near the start, %.2f near the end; grains use it %d; put back %d\n",
-                         early, late, shape == 6, ! FreakieTestAccess::chalkShowing (e));
-            if (early < 0.8f || late > 0.3f || shape != 6 || FreakieTestAccess::chalkShowing (e)) FAIL_HERE();
+                         early, late, shape == 6, ! BalloonTestAccess::chalkShowing (e));
+            if (early < 0.8f || late > 0.3f || shape != 6 || BalloonTestAccess::chalkShowing (e)) FAIL_HERE();
         }
 
         // presets: the picture cross-fades in and the colours follow it
         {
-            std::printf ("default preset shows background %d (13 = Ponyville)\n", FreakieTestAccess::backgroundShown (e));
-            if (FreakieTestAccess::backgroundShown (e) != 13) FAIL_HERE();
-            const auto before = FreakieTestAccess::themeText (e);
+            std::printf ("default preset shows background %d (13 = Ponyville)\n", BalloonTestAccess::backgroundShown (e));
+            if (BalloonTestAccess::backgroundShown (e) != 13) FAIL_HERE();
+            const auto before = BalloonTestAccess::themeText (e);
             int cloud = 0;
             for (int i = 0; i < p.getNumPrograms(); ++i) if (p.getProgramName (i) == "Cloudsdale Stretch") cloud = i;
             p.setCurrentProgram (cloud);
-            FreakieTestAccess::run (e, 0.5f);
-            const float mid = FreakieTestAccess::bgFade (e);
+            BalloonTestAccess::run (e, 0.5f);
+            const float mid = BalloonTestAccess::bgFade (e);
             shoot ("_preset_fading.png");
-            FreakieTestAccess::run (e, 1.5f);
+            BalloonTestAccess::run (e, 1.5f);
             shoot ("_preset_cloudsdale.png");
-            const bool changed = FreakieTestAccess::themeText (e) != before;
+            const bool changed = BalloonTestAccess::themeText (e) != before;
             for (int i = 0; i < p.getNumPrograms(); ++i) if (p.getProgramName (i) == "Moonlight Howl") p.setCurrentProgram (i);
-            FreakieTestAccess::run (e, 2.0f);
+            BalloonTestAccess::run (e, 2.0f);
             shoot ("_preset_moonlight.png");
             for (int i = 0; i < p.getNumPrograms(); ++i) if (p.getProgramName (i) == "Rainbow Resonators") p.setCurrentProgram (i);
-            FreakieTestAccess::run (e, 4.0f);
+            BalloonTestAccess::run (e, 4.0f);
             shoot ("_preset_rainbow.png");
-            std::printf ("presets: fade halfway-ish at 0.5 s (%.2f), done %.2f, colours changed %d\n", mid, FreakieTestAccess::bgFade (e), changed);
-            if (mid <= 0.05f || mid >= 0.95f || FreakieTestAccess::bgFade (e) < 1.0f || ! changed) FAIL_HERE();
+            std::printf ("presets: fade halfway-ish at 0.5 s (%.2f), done %.2f, colours changed %d\n", mid, BalloonTestAccess::bgFade (e), changed);
+            if (mid <= 0.05f || mid >= 0.95f || BalloonTestAccess::bgFade (e) < 1.0f || ! changed) FAIL_HERE();
             p.setCurrentProgram (0);
-            FreakieTestAccess::run (e, 2.0f);
+            BalloonTestAccess::run (e, 2.0f);
         }
-        FreakieTestAccess::rain (e, false);
+        BalloonTestAccess::rain (e, false);
 
         // cloudy: click the sun, the clouds come down; a balloon inside one wanders to new values (and
         // stops when the cloud moves on); with rain, lightning drops a store effect in, then it pops out
         {
             AudioBuffer<float> sil (2, 512); MidiBuffer mm; sil.clear();
-            FreakieTestAccess::clickAt (e, FreakieTestAccess::cloudyButton (e));
-            FreakieTestAccess::run (e, 3.0f);
+            BalloonTestAccess::clickAt (e, BalloonTestAccess::cloudyButton (e));
+            BalloonTestAccess::run (e, 3.0f);
             const bool cloudyOn = *p.apvts.getRawParameterValue (ids::cloudy) > 0.5f;
-            auto* dens = FreakieTestAccess::byLabel (e, "density");
+            auto* dens = BalloonTestAccess::byLabel (e, "density");
             auto* prm = p.apvts.getParameter (ids::grDensity);
             const float before = prm->getValue();
             bool drifted = false;
             float travelled = 0.0f, last = before;   // how far it wandered in all (the random targets can land near the start)
             for (int k = 0; k < 8 * 60; ++k)
             {
-                FreakieTestAccess::cloudTo (e, dens->pos);
-                FreakieTestAccess::run (e, 1.0f / 60.0f);
+                BalloonTestAccess::cloudTo (e, dens->pos);
+                BalloonTestAccess::run (e, 1.0f / 60.0f);
                 drifted |= dens->isDrifting();
                 travelled += std::abs (prm->getValue() - last);
                 last = prm->getValue();
             }
             const float after = prm->getValue();
             shoot ("_cloudy.png");
-            const auto savedClouds = FreakieTestAccess::cloudsAway (e);
-            FreakieTestAccess::run (e, 0.3f);
+            const auto savedClouds = BalloonTestAccess::cloudsAway (e);
+            BalloonTestAccess::run (e, 0.3f);
             const bool stoppedDrifting = ! dens->isDrifting();
-            FreakieTestAccess::cloudsBack (e, savedClouds);
+            BalloonTestAccess::cloudsBack (e, savedClouds);
             std::printf ("cloudy %d (clouds %.2f): density inside a cloud %.3f -> %.3f (wandered %.2f in 8 s), drifting %d, stopped once it left %d\n",
-                         cloudyOn, FreakieTestAccess::cloudVis (e), before, after, travelled, drifted, stoppedDrifting);
+                         cloudyOn, BalloonTestAccess::cloudVis (e), before, after, travelled, drifted, stoppedDrifting);
             if (! cloudyOn || travelled < 0.08f || travelled > 0.6f || ! drifted || ! stoppedDrifting) FAIL_HERE();
 
             p.apvts.getParameter (ids::rain)->setValueNotifyingHost (1.0f);
-            const size_t baseline = FreakieTestAccess::storeBalloonsAlive (e).size();
+            const size_t baseline = BalloonTestAccess::storeBalloonsAlive (e).size();
             size_t most = baseline; bool shotStrike = false;
             float uiDue = 0.0f;   // the editor's 60 Hz timer, kept in step with the audio
-            auto tickUi = [&] { uiDue += 512.0f / 48000.0f; while (uiDue >= 1.0f / 60.0f) { uiDue -= 1.0f / 60.0f; FreakieTestAccess::run (e, 1.0f / 60.0f); } };
+            auto tickUi = [&] { uiDue += 512.0f / 48000.0f; while (uiDue >= 1.0f / 60.0f) { uiDue -= 1.0f / 60.0f; BalloonTestAccess::run (e, 1.0f / 60.0f); } };
             for (int k = 0; k < (int) (16.0 * 48000 / 512); ++k)
             {
                 p.processBlock (sil, mm);
                 tickUi();
-                most = jmax (most, FreakieTestAccess::storeBalloonsAlive (e).size());
-                if (! shotStrike && FreakieTestAccess::flash (e) > 0.8f) { FreakieTestAccess::run (e, 0.05f); shoot ("_lightning.png"); shotStrike = true; }
+                most = jmax (most, BalloonTestAccess::storeBalloonsAlive (e).size());
+                if (! shotStrike && BalloonTestAccess::flash (e) > 0.8f) { BalloonTestAccess::run (e, 0.05f); shoot ("_lightning.png"); shotStrike = true; }
             }
             p.apvts.getParameter (ids::rain)->setValueNotifyingHost (0.0f);
-            FreakieTestAccess::clickAt (e, FreakieTestAccess::cloudyButton (e));
+            BalloonTestAccess::clickAt (e, BalloonTestAccess::cloudyButton (e));
             for (int k = 0; k < (int) (92.0 * 48000 / 512); ++k) { p.processBlock (sil, mm); tickUi(); }   // lent for 45 to 90 s
-            const size_t end = FreakieTestAccess::storeBalloonsAlive (e).size();
+            const size_t end = BalloonTestAccess::storeBalloonsAlive (e).size();
             std::printf ("lightning: store balloons %d -> up to %d, back to %d after the storm (lent 0x%03x), flash seen %d\n",
-                         (int) baseline, (int) most, (int) end, (unsigned) FreakieTestAccess::lent (e), shotStrike);
-            if (most < baseline + 4 || end != baseline || FreakieTestAccess::lent (e) != 0 || ! shotStrike) FAIL_HERE();
+                         (int) baseline, (int) most, (int) end, (unsigned) BalloonTestAccess::lent (e), shotStrike);
+            if (most < baseline + 4 || end != baseline || BalloonTestAccess::lent (e) != 0 || ! shotStrike) FAIL_HERE();
 
             // the sonic rainboom: click the little cloud; a dive, the boom, the ring, the rainbow left behind,
             // and the balloons knocked back by the shockwave
@@ -2332,12 +2347,12 @@ int main (int argc, char** argv)
                 };
                 play (1.0);
                 const int booms0 = p.rainboomBooms.load(), dives0 = p.rainboomDives.load();
-                FreakieTestAccess::clickAt (e, FreakieTestAccess::rainboomButton (e));
+                BalloonTestAccess::clickAt (e, BalloonTestAccess::rainboomButton (e));
                 play (0.45);
-                const bool diving = p.rainboomDives.load() == dives0 + 1 && FreakieTestAccess::rainboomShowing (e);
+                const bool diving = p.rainboomDives.load() == dives0 + 1 && BalloonTestAccess::rainboomShowing (e);
                 shoot ("_rainboom_dive.png");
                 std::vector<Point<float>> before;
-                for (int i = 0; i < FreakieTestAccess::count (e); ++i) before.push_back (FreakieTestAccess::balloon (e, i).pos);
+                for (int i = 0; i < BalloonTestAccess::count (e); ++i) before.push_back (BalloonTestAccess::balloon (e, i).pos);
                 int guard = 0;
                 while (p.rainboomBooms.load() == booms0 && ++guard < 200) play (512.0 / 48000.0);
                 play (0.1);
@@ -2345,25 +2360,25 @@ int main (int argc, char** argv)
                 play (0.45);
                 shoot ("_rainboom_ring.png");
                 float pushed = 0.0f; int counted = 0;
-                const auto at = FreakieTestAccess::boomAt (e);
+                const auto at = BalloonTestAccess::boomAt (e);
                 for (int i = 0; i < (int) before.size(); ++i)
-                    if (FreakieTestAccess::balloon (e, i).alive && before[(size_t) i].getDistanceFrom (at) < 500.0f)
+                    if (BalloonTestAccess::balloon (e, i).alive && before[(size_t) i].getDistanceFrom (at) < 500.0f)
                     {
-                        pushed += FreakieTestAccess::balloon (e, i).pos.getDistanceFrom (at) - before[(size_t) i].getDistanceFrom (at);
+                        pushed += BalloonTestAccess::balloon (e, i).pos.getDistanceFrom (at) - before[(size_t) i].getDistanceFrom (at);
                         ++counted;
                     }
                 pushed /= (float) jmax (1, counted);
                 play (2.0);
                 shoot ("_rainboom_rainbow.png");
                 play (6.0);
-                const bool gone = ! FreakieTestAccess::rainboomShowing (e);
+                const bool gone = ! BalloonTestAccess::rainboomShowing (e);
                 std::printf ("rainboom: dived %d, boomed %d, balloons near it pushed out %.0f px on average (%d), the layer gone after %d, peak %.1f dBFS, finite %d\n",
                              diving, p.rainboomBooms.load() - booms0, pushed, counted, gone, 20.0 * std::log10 (jmax (1e-9f, peak)), finite);
                 if (! diving || p.rainboomBooms.load() != booms0 + 1 || pushed < 15.0f || ! gone || peak > 0.95f || ! finite) FAIL_HERE();
 
                 // what else sets one off: a throw, a hit in the sound, the rain stopping
                 const int b1 = p.rainboomBooms.load();
-                FreakieTestAccess::throwBalloon (e, FreakieTestAccess::balloon (e, 0), { 2600.0f, -1800.0f });
+                BalloonTestAccess::throwBalloon (e, BalloonTestAccess::balloon (e, 0), { 2600.0f, -1800.0f });
                 play (1.0);
                 const bool byThrow = p.rainboomBooms.load() == b1 + 1;
                 p.apvts.getParameter (ids::rbHits)->setValueNotifyingHost (1.0f);
@@ -2395,14 +2410,14 @@ int main (int argc, char** argv)
             }
 
             // the bypass switch on the info card (with the card out)
-            FreakieTestAccess::showCard (e, true);
-            FreakieTestAccess::clickAt (e, FreakieTestAccess::bypassButton (e));
-            FreakieTestAccess::run (e, 2.0f);
+            BalloonTestAccess::showCard (e, true);
+            BalloonTestAccess::clickAt (e, BalloonTestAccess::bypassButton (e));
+            BalloonTestAccess::run (e, 2.0f);
             const bool byp = *p.apvts.getRawParameterValue (ids::fxBypass) > 0.5f;
             shoot ("_bypass.png");
-            FreakieTestAccess::showCard (e, true);
-            FreakieTestAccess::clickAt (e, FreakieTestAccess::bypassButton (e));
-            FreakieTestAccess::run (e, 0.5f);
+            BalloonTestAccess::showCard (e, true);
+            BalloonTestAccess::clickAt (e, BalloonTestAccess::bypassButton (e));
+            BalloonTestAccess::run (e, 0.5f);
             std::printf ("bypass switch: on %d, off again %d\n", byp, *p.apvts.getRawParameterValue (ids::fxBypass) < 0.5f);
             if (! byp || *p.apvts.getRawParameterValue (ids::fxBypass) > 0.5f) FAIL_HERE();
         }
@@ -2413,35 +2428,35 @@ int main (int argc, char** argv)
             std::map<String, float> before;
             for (auto* prm : p.getParameters())
                 if (auto* rp = dynamic_cast<RangedAudioParameter*> (prm)) before[rp->getParameterID()] = rp->getValue();
-            FreakieTestAccess::trixie (e);
-            FreakieTestAccess::trixieNoisy (e);   // (make sure this visit plays its noise, to see the notes)
-            FreakieTestAccess::trixieGifts (e, 2); // (and brings two effects from the store)
-            FreakieTestAccess::run (e, 2.5f);
+            BalloonTestAccess::trixie (e);
+            BalloonTestAccess::trixieNoisy (e);   // (make sure this visit plays its noise, to see the notes)
+            BalloonTestAccess::trixieGifts (e, 2); // (and brings two effects from the store)
+            BalloonTestAccess::run (e, 2.5f);
             shoot ("_trixie.png");
-            FreakieTestAccess::run (e, 2.62f);
+            BalloonTestAccess::run (e, 2.62f);
             shoot ("_trixie_finale.png");
-            FreakieTestAccess::run (e, 2.5f);
+            BalloonTestAccess::run (e, 2.5f);
             int changed = 0, touchedForbidden = 0, added = 0;
             for (auto* prm : p.getParameters())
                 if (auto* rp = dynamic_cast<RangedAudioParameter*> (prm))
                 {
                     const bool moved = std::abs (rp->getValue() - before[rp->getParameterID()]) > 1e-4f;
                     if (rp->getParameterID().endsWith ("Owned")) added += (rp->getValue() > 0.5f && before[rp->getParameterID()] < 0.5f) ? 1 : 0;
-                    else if (FreakiePieProcessor::trixieMayTouch (rp->getParameterID())) changed += moved ? 1 : 0;
+                    else if (BalloonProcessor::trixieMayTouch (rp->getParameterID())) changed += moved ? 1 : 0;
                     else if (rp->getParameterID() != ids::grainsLevel) touchedForbidden += moved ? 1 : 0;   // (a cloud she brought may drift the frozen volume)
                 }
-            const bool gone = ! FreakieTestAccess::trixieHere (e);
-            const int boxes = (int) FreakieTestAccess::storeBalloonsAlive (e).size() / 4;
+            const bool gone = ! BalloonTestAccess::trixieHere (e);
+            const int boxes = (int) BalloonTestAccess::storeBalloonsAlive (e).size() / 4;
             std::printf ("trixie: %d zaps, changed %d parameters, added %d store effects (%d boxes on the shelf), touched %d she shouldn't, gone again %d\n",
-                         FreakieTestAccess::trixieZaps (e), changed, added, boxes, touchedForbidden, gone);
-            if (FreakieTestAccess::trixieZaps (e) < 10 || changed < 40 || added != 2 || boxes < 2 || touchedForbidden != 0 || ! gone) FAIL_HERE();
+                         BalloonTestAccess::trixieZaps (e), changed, added, boxes, touchedForbidden, gone);
+            if (BalloonTestAccess::trixieZaps (e) < 10 || changed < 40 || added != 2 || boxes < 2 || touchedForbidden != 0 || ! gone) FAIL_HERE();
 
             // the reset button
             for (int i = 0; i < fp::EqCurve::N; ++i) p.eq.set (i, 0.8f);
             p.eq.fit();
-            FreakieTestAccess::clickAt (e, FreakieTestAccess::resetButton (e));
-            FreakieTestAccess::run (e, 1.0f);
-            FreakiePieProcessor fresh;
+            BalloonTestAccess::clickAt (e, BalloonTestAccess::resetButton (e));
+            BalloonTestAccess::run (e, 1.0f);
+            BalloonProcessor fresh;
             fresh.setCurrentProgram (0);
             int differ = 0;
             for (auto* prm : p.getParameters())
@@ -2458,48 +2473,48 @@ int main (int argc, char** argv)
         // the die in the order row rolls a new order instead
         {
             const auto before = p.getShelfOrder();
-            const auto from = FreakieTestAccess::anchorPos (e, 4);
-            FreakieTestAccess::mouse (e, from, 0);
+            const auto from = BalloonTestAccess::anchorPos (e, 4);
+            BalloonTestAccess::mouse (e, from, 0);
             for (int k = 1; k <= 12; ++k)
             {
-                FreakieTestAccess::mouse (e, from + (Point<float> (150.0f, from.y - 20.0f) - from) * ((float) k / 12.0f), 1);
-                FreakieTestAccess::run (e, 1.0f / 60.0f);
+                BalloonTestAccess::mouse (e, from + (Point<float> (150.0f, from.y - 20.0f) - from) * ((float) k / 12.0f), 1);
+                BalloonTestAccess::run (e, 1.0f / 60.0f);
             }
-            FreakieTestAccess::mouse (e, Point<float> (150.0f, from.y - 20.0f), 2);
-            FreakieTestAccess::run (e, 1.5f);
+            BalloonTestAccess::mouse (e, Point<float> (150.0f, from.y - 20.0f), 2);
+            BalloonTestAccess::run (e, 1.5f);
             const bool same = p.getShelfOrder() == before;
-            const bool back = std::abs (FreakieTestAccess::anchorPos (e, 4).y - FreakieTestAccess::shelfY()) < 2.0f;
-            FreakieTestAccess::showOrder (e);
-            FreakieTestAccess::clickAt (e, FreakieTestAccess::orderDie (e));
-            FreakieTestAccess::run (e, 1.5f);
+            const bool back = std::abs (BalloonTestAccess::anchorPos (e, 4).y - BalloonTestAccess::shelfY()) < 2.0f;
+            BalloonTestAccess::showOrder (e);
+            BalloonTestAccess::clickAt (e, BalloonTestAccess::orderDie (e));
+            BalloonTestAccess::run (e, 1.5f);
             const bool rolled = p.getShelfOrder() != before;
             shoot ("_order.png");
             std::printf ("order: dragging a bow leaves the order alone %d and it stands back on the grass %d; the die rolled a new order %d\n", same, back, rolled);
             if (! same || ! back || ! rolled) FAIL_HERE();
-            FreakieTestAccess::asTheyWere (e);
-            FreakieTestAccess::run (e, 1.0f);
+            BalloonTestAccess::asTheyWere (e);
+            BalloonTestAccess::run (e, 1.0f);
         }
 
         // the weather row across the top: each switch turns its weather on with a click and off with another
         {
             const char* idsOf[] = { ids::cloudy, ids::rain, ids::snow, ids::heat, ids::autoWeather };
-            const Rectangle<float> rects[] = { FreakieTestAccess::cloudyButton (e), FreakieTestAccess::rainButton (e), FreakieTestAccess::snowButton (e),
-                                               FreakieTestAccess::heatButton (e), FreakieTestAccess::autoButton (e) };
+            const Rectangle<float> rects[] = { BalloonTestAccess::cloudyButton (e), BalloonTestAccess::rainButton (e), BalloonTestAccess::snowButton (e),
+                                               BalloonTestAccess::heatButton (e), BalloonTestAccess::autoButton (e) };
             int worked = 0;
             for (int k = 0; k < 5; ++k)
             {
                 const bool was = *p.apvts.getRawParameterValue (idsOf[k]) > 0.5f;
-                FreakieTestAccess::clickAt (e, rects[k]);
+                BalloonTestAccess::clickAt (e, rects[k]);
                 const bool on = *p.apvts.getRawParameterValue (idsOf[k]) > 0.5f;
-                if (k == 2) { FreakieTestAccess::run (e, 0.3f); shoot ("_weather_row.png"); }
-                FreakieTestAccess::clickAt (e, rects[k]);
+                if (k == 2) { BalloonTestAccess::run (e, 0.3f); shoot ("_weather_row.png"); }
+                BalloonTestAccess::clickAt (e, rects[k]);
                 const bool off = *p.apvts.getRawParameterValue (idsOf[k]) > 0.5f;
                 worked += (on != was && off == was) ? 1 : 0;
             }
             // and a balloon floating over a switch doesn't get in the way: the row is above them
-            FreakieTestAccess::run (e, 0.1f);
-            auto& room = FreakieTestAccess::content (e);
-            const int topIndex = room.getNumChildComponents() - 1, rowIndex = room.getIndexOfChildComponent (&FreakieTestAccess::weatherRow (e));
+            BalloonTestAccess::run (e, 0.1f);
+            auto& room = BalloonTestAccess::content (e);
+            const int topIndex = room.getNumChildComponents() - 1, rowIndex = room.getIndexOfChildComponent (&BalloonTestAccess::weatherRow (e));
             std::printf ("weather row: %d of 5 switches turn on and off with a click; it sits on top of the balloons %d\n", worked, rowIndex >= topIndex - 2);
             if (worked != 5 || rowIndex < topIndex - 2) FAIL_HERE();
         }
@@ -2511,16 +2526,16 @@ int main (int argc, char** argv)
             int opens = 0, picks = 0, closes = 0;
             for (int round = 0; round < 3; ++round)
             {
-                FreakieTestAccess::press (FreakieTestAccess::presetBox (e), { 20.0f, 10.0f });
-                FreakieTestAccess::run (e, 0.5f);
-                auto& st = FreakieTestAccess::strip (e);
-                opens += (st.isOpen() && st.isVisible() && st.getY() < FreakiePieEditor::designH - 50) ? 1 : 0;
+                BalloonTestAccess::press (BalloonTestAccess::presetBox (e), { 20.0f, 10.0f });
+                BalloonTestAccess::run (e, 0.5f);
+                auto& st = BalloonTestAccess::strip (e);
+                opens += (st.isOpen() && st.isVisible() && st.getY() < BalloonEditor::designH - 50) ? 1 : 0;
                 if (round == 0) shoot ("_presets.png");
                 const int want = 2 + round * 3;
                 st.scrollTo (want);
-                FreakieTestAccess::run (e, 0.6f);
-                FreakieTestAccess::press (st, st.frameArea (want).getCentre());
-                FreakieTestAccess::run (e, 0.6f);
+                BalloonTestAccess::run (e, 0.6f);
+                BalloonTestAccess::press (st, st.frameArea (want).getCentre());
+                BalloonTestAccess::run (e, 0.6f);
                 picks += p.getCurrentProgram() == want ? 1 : 0;
                 closes += ! st.isVisible() ? 1 : 0;
             }
@@ -2528,44 +2543,44 @@ int main (int argc, char** argv)
             if (opens != 3 || picks != 3 || closes != 3) FAIL_HERE();
             p.setCurrentProgram (start);
             p.setShelfOrder (fp::Engine::defaultOrder());
-            FreakieTestAccess::relayout (e);
-            FreakieTestAccess::run (e, 1.5f);
+            BalloonTestAccess::relayout (e);
+            BalloonTestAccess::run (e, 1.5f);
         }
 
         // snow: the snowflake turns it on, flakes fall and pile up, the balloons ice over as the sound freezes
         {
             AudioBuffer<float> sil (2, 512); MidiBuffer mm; sil.clear();
-            FreakieTestAccess::clickAt (e, FreakieTestAccess::snowButton (e));
+            BalloonTestAccess::clickAt (e, BalloonTestAccess::snowButton (e));
             const bool on = *p.apvts.getRawParameterValue (ids::snow) > 0.5f;
             float uiDue = 0.0f;
             for (int k = 0; k < (int) (6.0 * 48000 / 512); ++k)
             {
                 p.processBlock (sil, mm);
                 uiDue += 512.0f / 48000.0f;
-                while (uiDue >= 1.0f / 60.0f) { uiDue -= 1.0f / 60.0f; FreakieTestAccess::run (e, 1.0f / 60.0f); }
+                while (uiDue >= 1.0f / 60.0f) { uiDue -= 1.0f / 60.0f; BalloonTestAccess::run (e, 1.0f / 60.0f); }
             }
-            const float frost = FreakieTestAccess::balloon (e, 0).frost;
-            const int flakes = FreakieTestAccess::flakes (e);
+            const float frost = BalloonTestAccess::balloon (e, 0).frost;
+            const int flakes = BalloonTestAccess::flakes (e);
             shoot ("_snow.png");
             // left out in the snow a minute more (nobody touching anything), she catches a cold instead of dozing off
-            const float coldEarly = FreakieTestAccess::coldVis (e);
+            const float coldEarly = BalloonTestAccess::coldVis (e);
             for (int k = 0; k < (int) (62.0 * 48000 / 512); ++k)
             {
                 p.processBlock (sil, mm);
                 uiDue += 512.0f / 48000.0f;
-                while (uiDue >= 1.0f / 60.0f) { uiDue -= 1.0f / 60.0f; FreakieTestAccess::run (e, 1.0f / 60.0f); }
+                while (uiDue >= 1.0f / 60.0f) { uiDue -= 1.0f / 60.0f; BalloonTestAccess::run (e, 1.0f / 60.0f); }
             }
-            const float coldLate = FreakieTestAccess::coldVis (e), sleepLate = FreakieTestAccess::sleepVis (e);
+            const float coldLate = BalloonTestAccess::coldVis (e), sleepLate = BalloonTestAccess::sleepVis (e);
             shoot ("_snow_cold.png");
-            FreakieTestAccess::clickAt (e, FreakieTestAccess::snowButton (e));
+            BalloonTestAccess::clickAt (e, BalloonTestAccess::snowButton (e));
             for (int k = 0; k < (int) (6.0 * 48000 / 512); ++k)
             {
                 p.processBlock (sil, mm);
                 uiDue += 512.0f / 48000.0f;
-                while (uiDue >= 1.0f / 60.0f) { uiDue -= 1.0f / 60.0f; FreakieTestAccess::run (e, 1.0f / 60.0f); }
+                while (uiDue >= 1.0f / 60.0f) { uiDue -= 1.0f / 60.0f; BalloonTestAccess::run (e, 1.0f / 60.0f); }
             }
-            const float thawed = FreakieTestAccess::balloon (e, 0).frost;
-            const float coldAfterThaw = FreakieTestAccess::coldVis (e);
+            const float thawed = BalloonTestAccess::balloon (e, 0).frost;
+            const float coldAfterThaw = BalloonTestAccess::coldVis (e);
             std::printf ("pinkie in the snow: cold %.2f at 6 s, %.2f (asleep %.2f) after a minute more, %.2f once the snow has gone\n", coldEarly, coldLate, sleepLate, coldAfterThaw);
             if (coldEarly > 0.01f || coldLate < 0.9f || sleepLate > 0.1f || coldAfterThaw > 0.2f) FAIL_HERE();
             std::printf ("snow in the shop: on %d, balloons iced %.2f, %d flakes in the air, thawed to %.2f after it stopped\n", on, frost, flakes, thawed);
@@ -2575,24 +2590,24 @@ int main (int argc, char** argv)
         // heatwave and auto weather: their switches flip the parameters, and the shop goes warm
         {
             AudioBuffer<float> sil (2, 512); MidiBuffer mm; sil.clear();
-            FreakieTestAccess::clickAt (e, FreakieTestAccess::heatButton (e));
+            BalloonTestAccess::clickAt (e, BalloonTestAccess::heatButton (e));
             const bool heatOn = *p.apvts.getRawParameterValue (ids::heat) > 0.5f;
             float uiDue = 0.0f;
             for (int k = 0; k < (int) (6.0 * 48000 / 512); ++k)
             {
                 p.processBlock (sil, mm);
                 uiDue += 512.0f / 48000.0f;
-                while (uiDue >= 1.0f / 60.0f) { uiDue -= 1.0f / 60.0f; FreakieTestAccess::run (e, 1.0f / 60.0f); }
+                while (uiDue >= 1.0f / 60.0f) { uiDue -= 1.0f / 60.0f; BalloonTestAccess::run (e, 1.0f / 60.0f); }
             }
-            FreakieTestAccess::clickAt (e, FreakieTestAccess::autoButton (e));
+            BalloonTestAccess::clickAt (e, BalloonTestAccess::autoButton (e));
             const bool autoOn = *p.apvts.getRawParameterValue (ids::autoWeather) > 0.5f;
-            FreakieTestAccess::run (e, 0.5f);
+            BalloonTestAccess::run (e, 0.5f);
             shoot ("_heat.png");
-            const float melt = FreakieTestAccess::meltVis (e);
-            FreakieTestAccess::clickAt (e, FreakieTestAccess::autoButton (e));
-            FreakieTestAccess::clickAt (e, FreakieTestAccess::heatButton (e));
+            const float melt = BalloonTestAccess::meltVis (e);
+            BalloonTestAccess::clickAt (e, BalloonTestAccess::autoButton (e));
+            BalloonTestAccess::clickAt (e, BalloonTestAccess::heatButton (e));
             for (int k = 0; k < (int) (6.0 * 48000 / 512); ++k) p.processBlock (sil, mm);
-            FreakieTestAccess::run (e, 3.0f);
+            BalloonTestAccess::run (e, 3.0f);
             std::printf ("heatwave in the shop: on %d, Pinkie melted %.2f, heat in the sound %.2f after it stopped; auto weather switch %d\n",
                          heatOn, melt, p.heatAmount.load(), autoOn);
             if (! heatOn || melt < 0.9f || p.heatAmount.load() > 0.0f || ! autoOn || *p.apvts.getRawParameterValue (ids::autoWeather) > 0.5f) FAIL_HERE();
@@ -2602,10 +2617,10 @@ int main (int argc, char** argv)
         {
             AudioBuffer<float> sil (2, 512); MidiBuffer mm; sil.clear();
             auto on = [&] (const char* id) { return *p.apvts.getRawParameterValue (id) > 0.5f; };
-            FreakieTestAccess::clickAt (e, FreakieTestAccess::snowButton (e));
-            FreakieTestAccess::clickAt (e, FreakieTestAccess::heatButton (e));
+            BalloonTestAccess::clickAt (e, BalloonTestAccess::snowButton (e));
+            BalloonTestAccess::clickAt (e, BalloonTestAccess::heatButton (e));
             const bool heatWins = on (ids::heat) && ! on (ids::snow);
-            FreakieTestAccess::clickAt (e, FreakieTestAccess::snowButton (e));
+            BalloonTestAccess::clickAt (e, BalloonTestAccess::snowButton (e));
             const bool snowWins = on (ids::snow) && ! on (ids::heat);
             // both at once from outside (a preset, automation): the processor sends the older one away
             p.apvts.getParameter (ids::heat)->setValueNotifyingHost (1.0f);
@@ -2615,21 +2630,21 @@ int main (int argc, char** argv)
             p.keepSnowAndHeatApart();
 
             // right-click: the popups
-            auto& row = FreakieTestAccess::weatherRow (e);
-            auto& fp_ = FreakieTestAccess::fades (e);
-            FreakieTestAccess::rightClick (row, FreakieTestAccess::heatButton (e).getCentre() - row.getPosition().toFloat());
-            FreakieTestAccess::run (e, 0.1f);
+            auto& row = BalloonTestAccess::weatherRow (e);
+            auto& fp_ = BalloonTestAccess::fades (e);
+            BalloonTestAccess::rightClick (row, BalloonTestAccess::heatButton (e).getCentre() - row.getPosition().toFloat());
+            BalloonTestAccess::run (e, 0.1f);
             const bool heatPopup = fp_.isVisible() && fp_.params[0] == p.apvts.getParameter (ids::heatIn);
             shoot ("_heat_fades.png");
             // drag the fade in to the far right (5 min), then double-click it back to 5 s, then to about 20 s
             const auto tr = fp_.trackArea (0);
-            FreakieTestAccess::drag (fp_, tr.getCentre(), { tr.getRight() + 20.0f, tr.getCentreY() });
+            BalloonTestAccess::drag (fp_, tr.getCentre(), { tr.getRight() + 20.0f, tr.getCentreY() });
             const float longest = *p.apvts.getRawParameterValue (ids::heatIn);
-            FreakieTestAccess::press (fp_, tr.getCentre(), 2);
+            BalloonTestAccess::press (fp_, tr.getCentre(), 2);
             const float reset5 = *p.apvts.getRawParameterValue (ids::heatIn);
-            FreakieTestAccess::rightClick (row, FreakieTestAccess::snowButton (e).getCentre() - row.getPosition().toFloat());
+            BalloonTestAccess::rightClick (row, BalloonTestAccess::snowButton (e).getCentre() - row.getPosition().toFloat());
             const bool snowPopup = fp_.isVisible() && fp_.params[1] == p.apvts.getParameter (ids::snowOut);
-            FreakieTestAccess::mouse (e, { 500.0f, 300.0f }, 0); FreakieTestAccess::mouse (e, { 500.0f, 300.0f }, 2);
+            BalloonTestAccess::mouse (e, { 500.0f, 300.0f }, 0); BalloonTestAccess::mouse (e, { 500.0f, 300.0f }, 2);
             const bool closed = ! fp_.isVisible();
             // the heat's own fade in: 20 s means about a quarter of the way in after 5 s
             auto* hin = p.apvts.getParameter (ids::heatIn);
@@ -2640,14 +2655,14 @@ int main (int argc, char** argv)
             const float after5 = p.heatAmount.load();
             // rain in the heat: Pinkie lies soaked in the puddle (no umbrella)
             p.apvts.getParameter (ids::rain)->setValueNotifyingHost (1.0f);
-            FreakieTestAccess::run (e, 4.0f);
-            const float wet = FreakieTestAccess::wetVis (e), umb = FreakieTestAccess::umbrellaVis (e);
+            BalloonTestAccess::run (e, 4.0f);
+            const float wet = BalloonTestAccess::wetVis (e), umb = BalloonTestAccess::umbrellaVis (e);
             shoot ("_wet.png");
             p.apvts.getParameter (ids::rain)->setValueNotifyingHost (0.0f);
             p.apvts.getParameter (ids::heat)->setValueNotifyingHost (0.0f);
             hin->setValueNotifyingHost (hin->convertTo0to1 (5.0f));
             for (int k = 0; k < (int) (6.0 * 48000 / 512); ++k) p.processBlock (sil, mm);
-            FreakieTestAccess::run (e, 3.0f);
+            BalloonTestAccess::run (e, 3.0f);
             std::printf ("snow and heat: heat sends snow away %d, snow sends heat away %d, both from outside kept apart %d\n", heatWins, snowWins, apart);
             std::printf ("fade popups: heat's on a right-click %d (dragged to %.0f s, double-click %.0f s), snow's %d, a click away closes it %d; heat 5 s into a 20 s fade in %.2f\n",
                          heatPopup, longest, reset5, snowPopup, closed, after5);
@@ -2658,24 +2673,24 @@ int main (int argc, char** argv)
 
         // the card waits above the window until the cursor comes near
         {
-            FreakieTestAccess::showCard (e, false);
-            const bool hidden = FreakieTestAccess::card (e).getBottom() <= 0;
-            FreakieTestAccess::showCard (e, true);
-            const bool shown = FreakieTestAccess::card (e).getY() >= 0;
-            const bool awningGone = FreakieTestAccess::storeSign (e).getHeight() < 45.0f;
-            FreakieTestAccess::run (e, 0.05f);
+            BalloonTestAccess::showCard (e, false);
+            const bool hidden = BalloonTestAccess::card (e).getBottom() <= 0;
+            BalloonTestAccess::showCard (e, true);
+            const bool shown = BalloonTestAccess::card (e).getY() >= 0;
+            const bool awningGone = BalloonTestAccess::storeSign (e).getHeight() < 45.0f;
+            BalloonTestAccess::run (e, 0.05f);
             shoot ("_card.png");
-            FreakieTestAccess::showCard (e, false);
+            BalloonTestAccess::showCard (e, false);
             // the card, order list and menus sit on a layer over the whole room (so over balloons and clouds),
             // under the chalkboard and the library
             auto& ed = static_cast<Component&> (e);
-            const int iRoom = ed.getIndexOfChildComponent (&FreakieTestAccess::content (e)), iOver = ed.getIndexOfChildComponent (&FreakieTestAccess::overlay (e));
-            const bool layered = iOver > iRoom && FreakieTestAccess::orderList (e).getParentComponent() == &FreakieTestAccess::overlay (e)
-                                 && FreakieTestAccess::fades (e).getParentComponent() == &FreakieTestAccess::overlay (e)
-                                 && FreakieTestAccess::shelves (e).getParentComponent() == &FreakieTestAccess::overlay (e);
+            const int iRoom = ed.getIndexOfChildComponent (&BalloonTestAccess::content (e)), iOver = ed.getIndexOfChildComponent (&BalloonTestAccess::overlay (e));
+            const bool layered = iOver > iRoom && BalloonTestAccess::orderList (e).getParentComponent() == &BalloonTestAccess::overlay (e)
+                                 && BalloonTestAccess::fades (e).getParentComponent() == &BalloonTestAccess::overlay (e)
+                                 && BalloonTestAccess::shelves (e).getParentComponent() == &BalloonTestAccess::overlay (e);
             // the chalkboard stands clear of the pin cushion (it sits 14 px left of the pin's home, 40 px wide)
-            const float cushionLeft = FreakieTestAccess::pinHome (e).x - 14.0f - 20.0f;
-            const float gap = cushionLeft - FreakieTestAccess::chalkRest (e).getRight();
+            const float cushionLeft = BalloonTestAccess::pinHome (e).x - 14.0f - 20.0f;
+            const float gap = cushionLeft - BalloonTestAccess::chalkRest (e).getRight();
             std::printf ("card: hidden %d, shown when near %d; store sign without its awning %d; overlays above the room %d; chalkboard %.0f px clear of the pin\n",
                          hidden, shown, awningGone, layered, gap);
             if (! hidden || ! shown || ! awningGone || ! layered || gap < 8.0f) FAIL_HERE();
@@ -2683,46 +2698,46 @@ int main (int argc, char** argv)
 
         // the chalkboard's master eq page: drawing on it changes the EQ; the library opens, turns pages and closes
         {
-            FreakieTestAccess::openChalk (e);
-            FreakieTestAccess::run (e, 0.6f);
-            FreakieTestAccess::chalkPage (e, 1);
-            FreakieTestAccess::chalkStroke (e, { { 0.0f, 0.5f }, { 0.2f, 0.75f }, { 0.4f, 0.55f }, { 0.6f, 0.3f }, { 0.8f, 0.5f }, { 1.0f, 0.7f } });
-            FreakieTestAccess::chalkHover (e, 0.6f, 0.3f);
+            BalloonTestAccess::openChalk (e);
+            BalloonTestAccess::run (e, 0.6f);
+            BalloonTestAccess::chalkPage (e, 1);
+            BalloonTestAccess::chalkStroke (e, { { 0.0f, 0.5f }, { 0.2f, 0.75f }, { 0.4f, 0.55f }, { 0.6f, 0.3f }, { 0.8f, 0.5f }, { 1.0f, 0.7f } });
+            BalloonTestAccess::chalkHover (e, 0.6f, 0.3f);
             const bool eqDrawn = ! p.eq.isFlat();
             const float lowBand = (float) p.eq.actualDb (fp::EqCurve::freqAt (0.2)), midBand = (float) p.eq.actualDb (fp::EqCurve::freqAt (0.6));
-            FreakieTestAccess::run (e, 0.1f);
+            BalloonTestAccess::run (e, 0.1f);
             shoot ("_eq.png");
             std::printf ("chalkboard eq: drawn %d, a fifth of the way across %+.1f dB (drawn +12), three fifths %+.1f dB (drawn -9.6)\n", eqDrawn, lowBand, midBand);
             if (! eqDrawn || std::abs (lowBand - 12.0f) > 2.5f || std::abs (midBand + 9.6f) > 2.5f) FAIL_HERE();
-            FreakieTestAccess::chalkButton (e, 0);   // flat
+            BalloonTestAccess::chalkButton (e, 0);   // flat
             const bool flatAgain = p.eq.isFlat();
-            FreakieTestAccess::chalkPage (e, 0);
-            FreakieTestAccess::chalkAway (e);
-            FreakieTestAccess::run (e, 1.0f);
-            if (! flatAgain || FreakieTestAccess::chalkShowing (e)) FAIL_HERE();
+            BalloonTestAccess::chalkPage (e, 0);
+            BalloonTestAccess::chalkAway (e);
+            BalloonTestAccess::run (e, 1.0f);
+            if (! flatAgain || BalloonTestAccess::chalkShowing (e)) FAIL_HERE();
 
-            FreakieTestAccess::openHelp (e);
-            FreakieTestAccess::run (e, 0.6f);
+            BalloonTestAccess::openHelp (e);
+            BalloonTestAccess::run (e, 0.6f);
             shoot ("_library.png");
-            FreakieTestAccess::helpChapter (e, 1);
-            FreakieTestAccess::run (e, 0.2f);
+            BalloonTestAccess::helpChapter (e, 1);
+            BalloonTestAccess::run (e, 0.2f);
             shoot ("_library_flip.png");
-            FreakieTestAccess::run (e, 0.15f);
+            BalloonTestAccess::run (e, 0.15f);
             shoot ("_library_flip2.png");
-            FreakieTestAccess::run (e, 0.5f);
+            BalloonTestAccess::run (e, 0.5f);
             bool allFit = true;
-            for (int c = 0; c < FreakieTestAccess::helpChapters (e); ++c)
+            for (int c = 0; c < BalloonTestAccess::helpChapters (e); ++c)
             {
-                FreakieTestAccess::helpChapter (e, c);
-                FreakieTestAccess::run (e, 0.7f);
+                BalloonTestAccess::helpChapter (e, c);
+                BalloonTestAccess::run (e, 0.7f);
                 if (c == 1) shoot ("_library_colours.png");
                 if (c == 9) shoot ("_library_weather.png");
             }
-            FreakieTestAccess::helpChapter (e, 0);
-            FreakieTestAccess::closeHelp (e);
-            FreakieTestAccess::run (e, 0.6f);
-            std::printf ("library: %d chapters, closed again %d\n", FreakieTestAccess::helpChapters (e), ! FreakieTestAccess::helpShowing (e));
-            if (FreakieTestAccess::helpChapters (e) < 8 || FreakieTestAccess::helpShowing (e) || ! allFit) FAIL_HERE();
+            BalloonTestAccess::helpChapter (e, 0);
+            BalloonTestAccess::closeHelp (e);
+            BalloonTestAccess::run (e, 0.6f);
+            std::printf ("library: %d chapters, closed again %d\n", BalloonTestAccess::helpChapters (e), ! BalloonTestAccess::helpShowing (e));
+            if (BalloonTestAccess::helpChapters (e) < 8 || BalloonTestAccess::helpShowing (e) || ! allFit) FAIL_HERE();
         }
 
         // weather pictures: the processor eases the filters in, the editor follows them
@@ -2734,7 +2749,7 @@ int main (int argc, char** argv)
             for (int k = 0; k < 400; ++k)
             {
                 p.processBlock (sil, mm);
-                if (k % 2 == 0) FreakieTestAccess::run (e, 1.0f / 60.0f * 10.0f / 2.0f);
+                if (k % 2 == 0) BalloonTestAccess::run (e, 1.0f / 60.0f * 10.0f / 2.0f);
             }
             shoot (suffix);
         };
@@ -2746,19 +2761,19 @@ int main (int argc, char** argv)
 
     // the weather row and the gumball menu
     {
-        FreakiePieProcessor p;
+        BalloonProcessor p;
         p.setRateAndBufferSizeDetails (48000.0, 256);
         p.prepareToPlay (48000.0, 256);
-        std::unique_ptr<FreakiePieEditor> ed (dynamic_cast<FreakiePieEditor*> (p.createEditor()));
-        ed->setSize (FreakiePieEditor::designW, FreakiePieEditor::designH);
-        FreakieTestAccess::weather (*ed, 5);
-        const bool fogOn = FreakieTestAccess::skyOn (*ed, 0);
-        FreakieTestAccess::weather (*ed, 6);   // the wind blows the fog away
-        const bool windOn = FreakieTestAccess::skyOn (*ed, 1), fogGone = ! FreakieTestAccess::skyOn (*ed, 0);
-        FreakieTestAccess::weather (*ed, 6);
-        FreakieTestAccess::weather (*ed, 7); FreakieTestAccess::weather (*ed, 8);
+        std::unique_ptr<BalloonEditor> ed (dynamic_cast<BalloonEditor*> (p.createEditor()));
+        ed->setSize (BalloonEditor::designW, BalloonEditor::designH);
+        BalloonTestAccess::weather (*ed, 5);
+        const bool fogOn = BalloonTestAccess::skyOn (*ed, 0);
+        BalloonTestAccess::weather (*ed, 6);   // the wind blows the fog away
+        const bool windOn = BalloonTestAccess::skyOn (*ed, 1), fogGone = ! BalloonTestAccess::skyOn (*ed, 0);
+        BalloonTestAccess::weather (*ed, 6);
+        BalloonTestAccess::weather (*ed, 7); BalloonTestAccess::weather (*ed, 8);
         const bool hailAndAurora = p.apvts.getRawParameterValue (ids::hail)->load() > 0.5f && p.apvts.getRawParameterValue (ids::aurora)->load() > 0.5f;
-        FreakieTestAccess::weather (*ed, 7); FreakieTestAccess::weather (*ed, 8);
+        BalloonTestAccess::weather (*ed, 7); BalloonTestAccess::weather (*ed, 8);
         std::printf ("weather row: fog on %d, wind on %d and the fog gone %d, hail and aurora on %d\n", (int) fogOn, (int) windOn, (int) fogGone, (int) hailAndAurora);
         if (! (fogOn && windOn && fogGone && hailAndAurora)) FAIL_HERE();
 
@@ -2769,17 +2784,17 @@ int main (int argc, char** argv)
             for (int i = 0; i < SkyArt::kSlots; ++i)
             {
                 const auto r = SkyArt::slot (i);
-                right = right && FreakieTestAccess::weatherAt (*ed, r.getCentre()) == which[i];
+                right = right && BalloonTestAccess::weatherAt (*ed, r.getCentre()) == which[i];
                 sameSize = sameSize && r.getWidth() == SkyArt::slot (0).getWidth() && r.getHeight() == SkyArt::slot (0).getHeight() && r.getY() == SkyArt::slot (0).getY();
                 inRow = inRow && r.getX() >= WeatherBar::X && r.getRight() <= WeatherBar::X + WeatherBar::W && (i == 0 || r.getX() == SkyArt::slot (i - 1).getRight());
             }
             std::printf ("weather row: ten places, each its own switch %d, all one size %d, side by side inside the bar %d\n", (int) right, (int) sameSize, (int) inRow);
             if (! (right && sameSize && inRow)) FAIL_HERE();
         }
-        auto* gp = FreakieTestAccess::gumballs (*ed);
-        FreakieTestAccess::openGumballs (*ed);
-        FreakieTestAccess::run (*ed, 0.6f);
-        const int rows0 = gp->numRows(), knobs0 = gp->numKnobs(), balloons = FreakieTestAccess::aliveBalloons (*ed);
+        auto* gp = BalloonTestAccess::gumballs (*ed);
+        BalloonTestAccess::openGumballs (*ed);
+        BalloonTestAccess::run (*ed, 0.6f);
+        const int rows0 = gp->numRows(), knobs0 = gp->numKnobs(), balloons = BalloonTestAccess::aliveBalloons (*ed);
         std::printf ("gumball menu: %d rows, %d gumballs for %d balloons in the room\n", rows0, knobs0, balloons);
         if (! (gp->isOpen() && rows0 >= 6 && knobs0 >= balloons && knobs0 <= balloons + 8)) FAIL_HERE();
         {
@@ -2805,14 +2820,14 @@ int main (int argc, char** argv)
                          dragged, reset, prm->getDefaultValue(), was, flipped);
             if (! (c.x > 0.0f && std::abs (dragged - 0.7f) < 0.02f && std::abs (reset - prm->getDefaultValue()) < 1.0e-4f && flipped != was)) FAIL_HERE();
         }
-        FreakieTestAccess::buy (*ed, 1, true);
-        FreakieTestAccess::run (*ed, 1.0f);
+        BalloonTestAccess::buy (*ed, 1, true);
+        BalloonTestAccess::run (*ed, 1.0f);
         const int rows1 = gp->numRows(), knobs1 = gp->numKnobs();
-        FreakieTestAccess::buy (*ed, 1, false);
-        FreakieTestAccess::run (*ed, 1.5f);
+        BalloonTestAccess::buy (*ed, 1, false);
+        BalloonTestAccess::run (*ed, 1.5f);
         const int rows2 = gp->numRows();
         gp->close();
-        FreakieTestAccess::run (*ed, 0.6f);
+        BalloonTestAccess::run (*ed, 0.6f);
         std::printf ("gumball menu: buying an effect %d -> %d rows (%d -> %d gumballs), giving it back -> %d rows; closed %d\n",
                      rows0, rows1, knobs0, knobs1, rows2, (int) ! gp->isVisible());
         if (! (rows1 == rows0 + 1 && knobs1 == knobs0 + 4 && rows2 == rows0 && ! gp->isVisible())) FAIL_HERE();
