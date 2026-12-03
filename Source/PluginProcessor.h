@@ -106,6 +106,8 @@ public:
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
     using AudioProcessor::processBlock;
+    void processBlockBypassed (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    using AudioProcessor::processBlockBypassed;
     float grainsThruNow() const noexcept { return thruSm; }
     float limiterGainNow() const noexcept { return limiter.getGain(); }
     float levelerGainNow() const noexcept { return leveler.getGain(); }   // where the canister's crossfade has got to
@@ -206,6 +208,8 @@ private:
     fp::Weather weather;
     fp::Leveler leveler;
     fp::PeakLimiter limiter;
+    juce::AudioBuffer<float> bypassLine;   // the dry sound, delayed by the limiter's latency, while the host bypasses us
+    int bypassPos = 0;
     fp::MasterEq masterEq;
     fp::SnowFreeze snowFreeze;
     fp::HeatWave heatWave;

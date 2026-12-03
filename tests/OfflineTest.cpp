@@ -206,7 +206,7 @@ int main()
             bool fired = false;
             for (int pos = 0; pos < (int) (seconds * SR); pos += B)
             {
-                if (! fired && pos >= (int) (fireAt * SR)) { rb.fire (diveSec); fired = true; }
+                if (! fired && (double) pos >= fireAt * SR) { rb.fire (diveSec); fired = true; }
                 for (int i = 0; i < B; ++i) in[(size_t) i] = gen (pos + i);
                 rb.process (in.data(), B, st);
                 std::fill (oL.begin(), oL.end(), 0.0f); std::fill (oR.begin(), oR.end(), 0.0f);

@@ -376,6 +376,37 @@ void BalloonProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     grainFifo.clear();
     grainFifoCount = 0;
     setLatencySamples (limiter.latency());   // the limiter's look-ahead (1.5 ms)
+    bypassLine.setSize (2, jmax (1, limiter.latency()), false, true, true);
+    bypassLine.clear();
+    bypassPos = 0;
+}
+
+// bypassed by the host: the input passes through dry, but as late as the effect would be (the latency we
+// report), so the host's latency compensation still lines everything up
+void BalloonProcessor::processBlockBypassed (AudioBuffer<float>& buffer, MidiBuffer&)
+{
+    const int lat = getLatencySamples(), n = buffer.getNumSamples();
+    const int chans = jmin (getMainBusNumInputChannels(), buffer.getNumChannels(), bypassLine.getNumChannels());
+    if (lat > 0 && lat <= bypassLine.getNumSamples())
+    {
+        int pos = bypassPos;
+        for (int c = 0; c < chans; ++c)
+        {
+            auto* d = buffer.getWritePointer (c);
+            auto* line = bypassLine.getWritePointer (c);
+            pos = bypassPos;
+            for (int i = 0; i < n; ++i)
+            {
+                const float x = d[i];
+                d[i] = line[pos];
+                line[pos] = x;
+                if (++pos == lat) pos = 0;
+            }
+        }
+        bypassPos = pos;
+    }
+    for (int c = chans; c < buffer.getNumChannels(); ++c)
+        buffer.clear (c, 0, n);
 }
 
 // Lightning, while it's cloudy and raining: every 6 to 18 s a strike lends a random store effect
@@ -777,6 +808,13 @@ void BalloonProcessor::loadStateXml (const XmlElement& xml)
         loaded = retagged;
     }
     apvts.replaceState (loaded);
+    // replaceState skips a parameter whose (snapped) value is unchanged, so a switch the host had set to, say, 0.37
+    // kept reporting 0.37 after the state said 0: put every parameter's own value back to exactly what was loaded
+    for (auto* p : getParameters())
+        if (auto* rp = dynamic_cast<RangedAudioParameter*> (p))
+            if (auto* raw = apvts.getRawParameterValue (rp->getParameterID()))
+                if (const float want = rp->convertTo0to1 (raw->load()); ! approximatelyEqual (rp->getValue(), want))
+                    rp->setValue (want);
     if (! knowsOwned && oldStutter > 0.0f)
         if (auto* prm = apvts.getParameter (ids::stOwned)) prm->setValueNotifyingHost (1.0f);
     const auto pts = StringArray::fromTokens (apvts.state.getProperty ("chalk").toString(), " ", "");
