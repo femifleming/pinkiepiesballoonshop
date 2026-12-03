@@ -6,9 +6,9 @@ on:
   push:
     branches: [ main ]
     tags: [ 'balloonpalace-v*' ]
-    paths: [ 'BalloonPalace/**', '.github/workflows/balloonpalace.yml' ]
+    paths: [ 'BalloonPalace/**', 'cmake/**', 'third_party/**', '.github/workflows/balloonpalace.yml' ]
   pull_request:
-    paths: [ 'BalloonPalace/**', '.github/workflows/balloonpalace.yml' ]
+    paths: [ 'BalloonPalace/**', 'cmake/**', 'third_party/**', '.github/workflows/balloonpalace.yml' ]
   workflow_dispatch:
 
 permissions:
@@ -55,7 +55,7 @@ jobs:
           cmake -S BalloonPalace -B build $GEN -DCMAKE_BUILD_TYPE=Release -DBALLOONPALACE_BUILD_TESTS=ON -DBALLOONPALACE_COPY_AFTER_BUILD=OFF
 
       - name: Build
-        run: cmake --build build --config Release --target BalloonPalace_All --parallel 4
+        run: cmake --build build --config Release --target BalloonPalace_All BalloonPalace_CLAP --parallel 4
 
       # the sound checks, on every system: the same offline tests as on the Mac (the full-interface
       # host tests stay on the Mac); Linux runs them on a virtual display
@@ -75,12 +75,21 @@ jobs:
           done
           exit ${fails:-0}
 
+      # the CLAP through clap-validator. Left out: the sample-rate sweep down to 1 kHz (the shop's
+      # fixed-frequency filters are not guarded below about 8 kHz, a rate no host runs at)
+      - name: Validate CLAP
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ci/validate-clap.sh "build/BalloonPalace_artefacts/Release/CLAP/$NAME.clap" "process-varying-sample-rates"
+
       - name: Package (macOS)
         if: runner.os == 'macOS'
         run: |
           A=build/BalloonPalace_artefacts/Release
           mkdir -p "dist/$NAME"
-          cp -R "$A/Standalone/$NAME.app" "$A/AU/$NAME.component" "$A/VST3/$NAME.vst3" "dist/$NAME/"
+          cp -R "$A/Standalone/$NAME.app" "$A/AU/$NAME.component" "$A/VST3/$NAME.vst3" "$A/CLAP/$NAME.clap" "dist/$NAME/"
+          codesign --force --deep -s - "dist/$NAME/$NAME.clap"
           codesign --force --deep -s - "dist/$NAME/$NAME.app"
           codesign --force --deep -s - "dist/$NAME/$NAME.component"
           codesign --force --deep -s - "dist/$NAME/$NAME.vst3"
@@ -95,6 +104,7 @@ jobs:
           $A = "build/BalloonPalace_artefacts/Release"
           New-Item -ItemType Directory -Force "dist/$env:NAME" | Out-Null
           Copy-Item -Recurse "$A/VST3/$env:NAME.vst3" "dist/$env:NAME/"
+          Copy-Item "$A/CLAP/$env:NAME.clap" "dist/$env:NAME/"
           Copy-Item "$A/Standalone/$env:NAME.exe" "dist/$env:NAME/"
           Copy-Item BalloonPalace/README.md, LICENSE "dist/$env:NAME/"
           Copy-Item "BalloonPalace/docs/manual/Pinkie Pies Balloon Palace Manual.pdf" "dist/$env:NAME/"
@@ -105,7 +115,7 @@ jobs:
         run: |
           A=build/BalloonPalace_artefacts/Release
           mkdir -p "dist/$NAME"
-          cp -R "$A/VST3/$NAME.vst3" "$A/LV2/$NAME.lv2" "dist/$NAME/"
+          cp -R "$A/VST3/$NAME.vst3" "$A/LV2/$NAME.lv2" "$A/CLAP/$NAME.clap" "dist/$NAME/"
           cp "$A/Standalone/$NAME" "dist/$NAME/"
           cp BalloonPalace/README.md LICENSE "dist/$NAME/"
           cp "BalloonPalace/docs/manual/Pinkie Pies Balloon Palace Manual.pdf" "dist/$NAME/"

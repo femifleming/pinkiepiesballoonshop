@@ -48,12 +48,37 @@ public:
 
     void reset() { std::fill (ring.begin(), ring.end(), 0.0f); w = 0; fresh = true; for (auto& t : taps) t = Tap {}; }
 
-    // mono in; adds into 'out' (16 channels) and, for the direct path, 'send' (the reverb) at sendGain
+    // mono in; adds into 'out' (16 channels) and, for the direct path, 'send' (the reverb) at sendGain.
+    // The place glides from where the last block left it to posTo (and the bubble from its last size to
+    // radiusM) in steps of kStep samples: every step works out its paths afresh, and the gains, delays
+    // and directions glide per sample within it, so a fast flight stays smooth at the higher orders
+    // however long the host's blocks are.
+    static constexpr int kStep = 32;
     void process (const float* in, int n, ambi::Vec3 posTo, float radiusM, float* const* out, float* const* send, float sendGain) noexcept
     {
         if ((int) tmp.size() < n) tmp.resize ((size_t) n);
         for (int i = 0; i < n; ++i) { ring[(size_t) w] = in[i]; w = (w + 1) & (size - 1); }
+        if (fresh) { lastPos = posTo; lastRadius = radiusM; }
+        const ambi::Vec3 from = lastPos;
+        const float r0 = lastRadius;
+        // (a sound that hardly moves this block takes it in one step, as before)
+        const bool still = (posTo - from).length() < 1.0e-3f && std::abs (radiusM - r0) < 1.0e-3f * std::max (1.0f, r0);
+        const int stride = still ? n : kStep;
+        for (int i0 = 0; i0 < n; i0 += stride)
+        {
+            const int i1 = std::min (n, i0 + stride);
+            const float f = (float) i1 / (float) n;
+            step (i0, i1, n, from + (posTo - from) * f, r0 + (radiusM - r0) * f, out, send, sendGain);
+            fresh = false;
+        }
+        lastPos = posTo; lastRadius = radiusM;
+    }
 
+private:
+    // the samples i0..i1 of this block (n long): the paths of a sound at posTo in a bubble of radiusM
+    void step (int i0, int i1, int n, ambi::Vec3 posTo, float radiusM, float* const* out, float* const* send, float sendGain) noexcept
+    {
+        const int m = i1 - i0;
         const ambi::Vec3 s = ambi::Vec3 { posTo.x, posTo.y, posTo.z } * radiusM;   // metres
         const float H = radiusM * 1.6f + 2.0f;                                        // the walls, well clear of the sphere
         const ambi::Vec3 img[kTaps] = { s,
@@ -61,7 +86,7 @@ public:
                                         { s.x,  2 * H - s.y, s.z }, { s.x, -2 * H - s.y, s.z },
                                         { s.x, s.y,  2 * H - s.z }, { s.x, s.y, -2 * H - s.z } };
         const float ref = refMetres;   // a fixed reference: the same sound is louder in a small bubble than a big one
-        const float inv = 1.0f / (float) n;
+        const float inv = 1.0f / (float) m;
         for (int k = 0; k < (withWalls ? kTaps : 1); ++k)
         {
             auto& t = taps[(size_t) k];
@@ -80,42 +105,40 @@ public:
             }
             if (fresh) { t.delay = delay; t.gain = gain; t.coef = c; t.a = a; }
             float delayTo = delay;
-            if (! doppler) delayTo = std::clamp (delay, t.delay - 0.0015f * (float) n, t.delay + 0.0015f * (float) n);
+            if (! doppler) delayTo = std::clamp (delay, t.delay - 0.0015f * (float) m, t.delay + 0.0015f * (float) m);
 
             // the path: read back along the ring (gliding the delay), filter, level
             const float d0 = t.delay, dd = (delayTo - d0) * inv, g0 = t.gain, dg = (gain - g0) * inv;
             float lp = t.lp;
-            for (int i = 0; i < n; ++i)
+            for (int j = 0; j < m; ++j)
             {
-                const float dl = d0 + dd * (float) (i + 1);
-                const float x = read ((float) (w - n + i) - dl);
+                const float dl = d0 + dd * (float) (j + 1);
+                const float x = read ((float) (w - n + i0 + j) - dl);
                 lp += a * (x - lp);
-                tmp[(size_t) i] = lp * (g0 + dg * (float) (i + 1));
+                tmp[(size_t) j] = lp * (g0 + dg * (float) (j + 1));
             }
             t.lp = flushDenormal (lp);
             t.delay = delayTo; t.gain = gain; t.a = a;
 
-            // into the 16 channels, the gains gliding from the last block's direction
+            // into the channels, the gains gliding from the last step's direction
             for (int ch = 0; ch < ambi::chFor (order); ++ch)
             {
                 const float c0 = t.coef[(size_t) ch], c1 = c[(size_t) ch];
                 if (c0 == 0.0f && c1 == 0.0f) continue;
                 const float dc = (c1 - c0) * inv;
-                float* o = out[ch];
-                float* sd = (k == 0 && send != nullptr) ? send[ch] : nullptr;
-                for (int i = 0; i < n; ++i)
+                float* o = out[ch] + i0;
+                float* sd = (k == 0 && send != nullptr) ? send[ch] + i0 : nullptr;
+                for (int j = 0; j < m; ++j)
                 {
-                    const float y = (c0 + dc * (float) (i + 1)) * tmp[(size_t) i];
-                    o[i] += y;
-                    if (sd != nullptr) sd[i] += sendGain * y;
+                    const float y = (c0 + dc * (float) (j + 1)) * tmp[(size_t) j];
+                    o[j] += y;
+                    if (sd != nullptr) sd[j] += sendGain * y;
                 }
             }
             t.coef = c;
         }
-        fresh = false;
     }
 
-private:
     struct Tap { float delay = 0.0f, gain = 0.0f, a = 1.0f, lp = 0.0f; ambi::Coefs coef {}; };
 
     float read (float pos) const noexcept
@@ -131,6 +154,8 @@ private:
     std::vector<float> ring, tmp;
     int size = 1, w = 0;
     bool fresh = true;
+    ambi::Vec3 lastPos {};
+    float lastRadius = 1.0f;
     std::array<Tap, kTaps> taps {};
 };
 } // namespace fp

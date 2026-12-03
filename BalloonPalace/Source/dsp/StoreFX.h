@@ -192,7 +192,7 @@ private:
     struct { float re = 0, im = 0, cr = 0, ci = 0, norm = 0; } cx;
     struct { float steps = 128, rate = 0.25f, phase = 1, held = 0; } dg;
     struct { Line line; float ratio = 1, fb = 0, phase = 0, out = 0, win = 4410; } hz;
-    struct { float t = 0.1f, mul = 3.3f; Svf f; } cl;
+    struct { float t = 0.1f, mul = 3.3f, x1 = 0.0f; Svf f; } cl;
     struct { float z[6] {}, last = 0; double ph = 0; float inc = 0, fb = 0; double lo = 0, hi = 0; } ph;   // six allpass stages
     struct Allpass { Line line; void init (int n) { line.init (n); } };
     struct { Line line; Allpass ap[3]; float len = 100, dly[3] {}, out = 0; } ap;
@@ -211,7 +211,7 @@ private:
             case complexRes: cx.re = cx.im = 0; break;
             case degrade:    dg.phase = 1; dg.held = 0; break;
             case harmonizer: hz.line.clear(); hz.out = 0; hz.phase = 0; break;
-            case clipper:    cl.f.s1 = cl.f.s2 = 0; break;
+            case clipper:    cl.f.s1 = cl.f.s2 = 0; cl.x1 = 0; break;
             case phaser:     for (auto& z : ph.z) z = 0; ph.last = 0; ph.ph = 0; break;
             case allpassWG:  ap.line.clear(); for (auto& a : ap.ap) a.line.clear(); ap.out = 0; break;
             case ringMod:    rm.ph = 0; rm.env = 0; break;
@@ -340,7 +340,14 @@ private:
                 hz.line.push (x + y * hz.fb);
                 return y;
             }
-            case clipper:   return cl.f.lp (std::clamp (x, -cl.t, cl.t) * cl.mul);
+            case clipper:   // the same hard clip, antialiased (first-order antiderivative: the mean of the
+            {               // clipped line between this sample and the last, so its corners alias far less)
+                const double t = cl.t, a = x, b = cl.x1;
+                auto F = [t] (double v) { const double m = std::abs (v); return m <= t ? 0.5 * v * v : t * m - 0.5 * t * t; };
+                const double y = std::abs (a - b) > 1.0e-4 ? (F (a) - F (b)) / (a - b) : std::clamp (0.5 * (a + b), -t, t);
+                cl.x1 = x;
+                return cl.f.lp ((float) y * cl.mul);
+            }
             case phaser:    // six first-order allpasses swept by a sine, fed back; added to the dry sound for the notches
             {
                 ph.ph += ph.inc; if (ph.ph > kTwoPi) ph.ph -= kTwoPi;

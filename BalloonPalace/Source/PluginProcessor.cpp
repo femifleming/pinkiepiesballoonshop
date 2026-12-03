@@ -1,14 +1,46 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#if BALLOONPALACE_HAS_CLAP
+ #include <clap-juce-extensions/clap-juce-extensions.h>
+#endif
 
 using namespace juce;
 
 static String pct (float v, int) { return String (juce::roundToInt (v * 100.0f)) + " %"; }
 
+namespace
+{
+// A float parameter that reads its own text back: the formatters round and transform ("6 %", "4.0 m
+// bubble", "0.35x"), so typed text is matched against them rather than parsed (a host typing a value,
+// and CLAP's text-to-value, get the value that shows that text; before, "6 %" read as 6.0)
+struct ReadableFloat : AudioParameterFloat
+{
+    using AudioParameterFloat::AudioParameterFloat;
+    float getValueForText (const String& text) const override
+    {
+        auto lead = [] (const String& s) { const auto t = s.trim(); return t.substring (jmax (0, t.indexOfAnyOf ("-0123456789."))).getDoubleValue(); };
+        const AudioProcessorParameter& self = *this;   // (getText and getValue are public there)
+        const auto typed = text.trim();
+        const double want = lead (typed);
+        float best = self.getValue();
+        double bestErr = 1.0e300;
+        for (int i = 0; i <= 2000; ++i)
+        {
+            const float v = (float) i / 2000.0f;
+            const auto shown = self.getText (v, 1024);
+            if (shown == typed) return v;
+            const double e = std::abs (lead (shown) - want);
+            if (e < bestErr) { bestErr = e; best = v; }
+        }
+        return best;
+    }
+};
+}
+
 AudioProcessorValueTreeState::ParameterLayout BalloonProcessor::createLayout()
 {
     AudioProcessorValueTreeState::ParameterLayout layout;
-    using F = AudioParameterFloat;
+    using F = ReadableFloat;
     using A = AudioParameterFloatAttributes;
 
     auto mixParam = [&] (const char* id, const char* name, float def)
@@ -194,7 +226,7 @@ AudioProcessorValueTreeState::ParameterLayout BalloonProcessor::createLayout()
                                      A().withStringFromValueFunction ([] (float v, int) { const float m = BalloonProcessor::bubbleMetres (v); return (m < 10.0f ? String (m, 1) : String (roundToInt (m))) + " m bubble"; })));
     layout.add (std::make_unique<AudioParameterBool> (ParameterID { ids::doppler, 1 }, "Doppler", true));
     layout.add (std::make_unique<AudioParameterChoice> (ParameterID { ids::ambiOrder, 1 }, "Ambisonic Order",
-                                                        StringArray { "1st", "2nd", "3rd", "4th", "5th", "6th", "7th" }, 2));
+                                                        StringArray { "1st", "2nd", "3rd", "4th", "5th", "6th", "7th" }, 6));   // 7th: as high as the track has room for
     return layout;
 }
 
@@ -202,11 +234,16 @@ AudioProcessorValueTreeState::ParameterLayout BalloonProcessor::createLayout()
 // or two for binaural and stereo. The standalone app opens in stereo.
 AudioProcessor::BusesProperties BalloonProcessor::sphereBuses()
 {
-    // as an Audio Unit 3rd order (16 channels) is published (the hosts' Ambisonics go to 3rd order), and in the
-    // desktop app; everywhere else up to 7th (64 channels), so a track with that many has room for it. The order
-    // setting says how many are used.
+    // as an Audio Unit 3rd order (16 channels) is published (the hosts' Ambisonics, Logic's, go to 3rd order), and
+    // in the desktop app; everywhere else (VST3, CLAP, LV2) 7th (64 channels), so a track with that many has room
+    // for it. The order setting (7th unless turned down) says how many are used: the most that fit.
     const auto t = PluginHostType::getPluginLoadedAs();
-    const bool third = t == AudioProcessor::wrapperType_AudioUnit || t == AudioProcessor::wrapperType_Standalone;   // (and the desktop app: an audio device rarely has 64 outputs)
+   #if BALLOONPALACE_HAS_CLAP
+    const bool clap = clap_juce_extensions::clap_properties::building_clap;   // (a CLAP is "Undefined" to JUCE)
+   #else
+    const bool clap = false;
+   #endif
+    const bool third = ! clap && (t == AudioProcessor::wrapperType_AudioUnit || t == AudioProcessor::wrapperType_Standalone);   // (and the desktop app: an audio device rarely has 64 outputs)
     return BusesProperties()
         .withInput  ("Input",  AudioChannelSet::stereo(), true)
         .withOutput ("Output", AudioChannelSet::ambisonic (third ? 3 : 7), true);
@@ -646,10 +683,11 @@ void BalloonProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
         }
     }
 
-    // the order: the setting, or as high as fits in the channels the track gives (a stereo track still gets the
-    // setting, and only its first channels come out), and as high as the master stages are ready for
+    // the order: the setting, or as high as fits in the channels the track gives (a stereo track, where only the
+    // first two channels come out, runs at up to 3rd order: the sphere map still has all it shows, and the higher
+    // orders nobody hears cost nothing), and as high as the master stages are ready for
     int aOrder = jlimit (1, fp::ambi::kMaxOrder, 1 + (int) std::lround (p_ambiOrder->load()));
-    if (numOut >= 4) aOrder = jmin (aOrder, fp::ambi::orderFor (numOut));
+    aOrder = jmin (aOrder, numOut >= 4 ? fp::ambi::orderFor (numOut) : fp::ambi::kOrder);
     while (aOrder > 1 && fp::ambi::chFor (aOrder) > 2 * preparedPairs.load()) --aOrder;
     const int nch = fp::ambi::chFor (aOrder);
     orderNow.store (aOrder);

@@ -10,6 +10,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 option(BALLOONPALACE_BUILD_TESTS "Build the offline and host tests" OFF)
 option(BALLOONPALACE_COPY_AFTER_BUILD "Install the plug-ins into your user plug-in folders after building" ON)
+option(BALLOONPALACE_BUILD_CLAP "Build the CLAP too (clap-juce-extensions, in ../third_party)" ON)
 
 # The Balloon Palace lives in the Balloon Shop's repository: it shares the shop's JUCE and its pictures
 set(SHOP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/..")
@@ -17,8 +18,11 @@ if(NOT EXISTS "${SHOP_DIR}/JUCE/CMakeLists.txt")
     message(FATAL_ERROR "JUCE is missing: run  git submodule update --init  in the PinkiePiesBalloonShop folder")
 endif()
 add_subdirectory("${SHOP_DIR}/JUCE" "${CMAKE_BINARY_DIR}/JUCE")
+if(BALLOONPALACE_BUILD_CLAP)
+    include("${SHOP_DIR}/cmake/ClapAmbisonic.cmake")   # CLAP, with the wrapper taught Ambisonic ports
+endif()
 
-# AU + VST3 + app on macOS, VST3 + app on Windows, VST3 + LV2 + app on Linux
+# AU + VST3 + app on macOS, VST3 + app on Windows, VST3 + LV2 + app on Linux; CLAP on all three
 if(APPLE)
     set(SPH_FORMATS AU VST3 Standalone)
 elseif(WIN32)
@@ -56,6 +60,16 @@ target_sources(BalloonPalace PRIVATE
 
 set(SPH_DEFS JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 JUCE_DISPLAY_SPLASH_SCREEN=0)
 target_compile_definitions(BalloonPalace PUBLIC ${SPH_DEFS})
+if(BALLOONPALACE_BUILD_CLAP)
+    clap_juce_extensions_plugin(TARGET BalloonPalace
+        CLAP_ID "com.pinkiepiesballoonshop.palace"
+        CLAP_FEATURES audio-effect ambisonic granular
+        CLAP_MANUAL_URL "https://github.com/femifleming/pinkiepiesballoonshop/tree/main/BalloonPalace"
+        CLAP_SUPPORT_URL "https://github.com/femifleming/pinkiepiesballoonshop/issues")
+    target_compile_definitions(BalloonPalace PUBLIC BALLOONPALACE_HAS_CLAP=1)
+else()
+    target_compile_definitions(BalloonPalace PUBLIC BALLOONPALACE_HAS_CLAP=0)
+endif()
 
 file(GLOB SPH_BACKGROUNDS ${SHOP_DIR}/Resources/bg_*.jpg)
 juce_add_binary_data(BalloonPalaceAssets SOURCES
@@ -86,12 +100,12 @@ if(BALLOONPALACE_BUILD_TESTS)
 
     juce_add_console_app(BalloonPalaceSphereTest PRODUCT_NAME "BalloonPalaceSphereTest")
     target_sources(BalloonPalaceSphereTest PRIVATE tests/SphereTest.cpp Source/PluginProcessor.cpp Source/PluginEditor.cpp Source/Presets.cpp)
-    target_compile_definitions(BalloonPalaceSphereTest PRIVATE ${SPH_DEFS})
+    target_compile_definitions(BalloonPalaceSphereTest PRIVATE ${SPH_DEFS} BALLOONPALACE_HAS_CLAP=0)
     target_link_libraries(BalloonPalaceSphereTest PRIVATE BalloonPalaceAssets juce::juce_audio_utils juce::juce_dsp PUBLIC juce::juce_recommended_config_flags)
 
     juce_add_gui_app(BalloonPalaceHostTest PRODUCT_NAME "BalloonPalaceHostTest")
     target_sources(BalloonPalaceHostTest PRIVATE tests/HostTest.cpp Source/PluginProcessor.cpp Source/PluginEditor.cpp Source/Presets.cpp)
-    target_compile_definitions(BalloonPalaceHostTest PRIVATE ${SPH_DEFS} JUCE_MODAL_LOOPS_PERMITTED=1)
+    target_compile_definitions(BalloonPalaceHostTest PRIVATE ${SPH_DEFS} JUCE_MODAL_LOOPS_PERMITTED=1 BALLOONPALACE_HAS_CLAP=0)
     target_link_libraries(BalloonPalaceHostTest PRIVATE BalloonPalaceAssets juce::juce_audio_utils juce::juce_dsp PUBLIC juce::juce_recommended_config_flags)
     # (Windows: M_PI for the tests, and a bigger stack: they make whole plug-ins as local variables)
     if(MSVC)

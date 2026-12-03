@@ -2,7 +2,7 @@
 
 # pinkie pie's balloon palace: the spatial audio version of pinkie pie's balloon shop
 
-> **Spatial audio.** Pinkie Pie's Balloon Palace is the Ambisonics version (1st to 7th order, 3rd by default) of [Pinkie Pie's Balloon Shop](../README.md), kept in the Balloon Shop's repository (this folder). It is an **encoder**: stereo goes in, Ambisonics come out (ACN order, SN3D, the format of the IEM and SPARTA plug-ins: 16 channels at 3rd order, 36 at 5th, 64 at 7th), and it decodes nothing itself. Route all of them to a decoder of the same order, such as the IEM AllRADecoder for loudspeakers or the BinauralDecoder for headphones. For the ordinary stereo plug-in, see the [Balloon Shop](../README.md).
+> **Spatial audio.** Pinkie Pie's Balloon Palace is the Ambisonics version (1st to 7th order, 7th by default) of [Pinkie Pie's Balloon Shop](../README.md), kept in the Balloon Shop's repository (this folder). It is an **encoder**: stereo goes in, Ambisonics come out (ACN order, SN3D, the format of the IEM and SPARTA plug-ins: 16 channels at 3rd order, 36 at 5th, 64 at 7th), and it decodes nothing itself. Route all of them to a decoder of the same order, such as the IEM AllRADecoder for loudspeakers or the BinauralDecoder for headphones. For the ordinary stereo plug-in, see the [Balloon Shop](../README.md).
 
 The same multi-effect you play as balloons, inside a glass sphere you can turn round, with its sound placed in 3-D.
 
@@ -14,15 +14,16 @@ The same multi-effect you play as balloons, inside a glass sphere you can turn r
 - **More weather.** Fog blurs every attack, softens the whole scene and drifts through as fog banks that hide where a grain is. Wind bends the pitch in gusts and blows every grain the same way. Hailstones land overhead and bounce down to the floor. An aurora rings an octave up in four curtains high round you. A twister takes every grain up into its spiral. A rainbow stands across one side of the sky after a shower.
 - **The gumball menu.** Every balloon's control, and the sphere's tokens, again as gumball knobs that stay where they are.
 - **Sonic rainboom.** Something dives in from outside the glass and breaks the sound barrier, at a place it picks, where you fling a balloon, or where a grain is flying fast enough. A double-crack boom comes from that point. Then seven rings, one per colour of your sound (red the lows, violet the highs), open out round it, pass over you and leave through the glass.
-- **Any order from 1st to 7th.** The order token picks it: 16 channels at 3rd order (the default), 36 at 5th, 64 at 7th. At 7th order 16 grains take about 31 % of one core, against 23 % at 3rd.
+- **Any order from 1st to 7th, 7th by default.** The order token picks it: 16 channels at 3rd order, 36 at 5th, 64 at 7th (the default). It always sends the highest order that fits the track: VST3, CLAP and LV2 open with 64 channels; a CLAP host can also choose 6th to 1st order or stereo from the plug-in's port configurations; the Audio Unit opens at 3rd order (16 channels, as far as Logic's Ambisonics go) and takes any order a host offers; the app plays 3rd order; a stereo track, where only W and Y come out, runs at up to 3rd order so it costs no more than before.
+- **High resolution inside.** Every grain's place glides through each block in 32-sample steps (its paths, delays, levels and directions worked out afresh at each step, gains gliding per sample between), instead of once per host block: a fast flight stays smooth at the higher orders whatever the host's block size. The store's clipper is antialiased (first-order antiderivative), the same hard clip with far less aliasing.
 - **One reverb** for the whole sphere, built like the IEM FdnReverb: 64 lines with IEM's prime delay recipe, Hadamard mixing and frequency-dependent decay, run on every channel.
 - **An energy map** after the IEM EnergyVisualizer, on the glass and flat at the top left.
 
 Everything else is the Balloon Shop: the order ring, the pumps, the store, the chalkboard, the weather bar, the card, the library and Trixie.
 
-- macOS: Audio Unit, VST3 and a standalone app
-- Windows: VST3 and a standalone app
-- Linux: VST3, LV2 and a standalone app
+- macOS: CLAP, Audio Unit, VST3 and a standalone app
+- Windows: CLAP, VST3 and a standalone app
+- Linux: CLAP, VST3, LV2 and a standalone app
 
 ![Pinkie Pie's Balloon Palace](docs/screenshot.jpg)
 
@@ -32,7 +33,7 @@ Everything else is the Balloon Shop: the order ring, the pumps, the store, the c
 
 ## In REAPER with the IEM plug-ins
 
-1. Put the Balloon Palace on a track and give the track as many channels as the order you want (the track's **Route** button, *Track channels*): 16 for 3rd order (the default), 36 for 5th, 64 for 7th. The **order** token in the plug-in (bottom right) picks the order, from 1st to 7th.
+1. Put the Balloon Palace on a track and give the track as many channels as the order you want (the track's **Route** button, *Track channels*): 16 for 3rd order, 36 for 5th, 64 for 7th (the default). The **order** token in the plug-in (bottom right) picks the order, from 1st to 7th.
 2. After it, add a decoder for your speakers or headphones at the same order, for example IEM **AllRADecoder** or **BinauralDecoder** (normalisation SN3D), and the IEM **EnergyVisualizer** if you like.
 
 On a track with too few channels for the order you picked, the highest order that fits comes out, and the plug-in's map says so.
@@ -43,9 +44,9 @@ The Balloon Palace's releases are tagged `balloonpalace-v...` on the [Balloon Sh
 
 | System | File |
 | --- | --- |
-| macOS 11 or later (Apple silicon and Intel) | `PinkiePiesBalloonPalace-macOS.zip` (Audio Unit, VST3, app) |
-| Windows 10 or later (64-bit) | `PinkiePiesBalloonPalace-Windows.zip` (VST3, app) |
-| Linux (x86-64) | `PinkiePiesBalloonPalace-Linux.tar.gz` (VST3, LV2, app) |
+| macOS 11 or later (Apple silicon and Intel) | `PinkiePiesBalloonPalace-macOS.zip` (CLAP, Audio Unit, VST3, app) |
+| Windows 10 or later (64-bit) | `PinkiePiesBalloonPalace-Windows.zip` (CLAP, VST3, app) |
+| Linux (x86-64) | `PinkiePiesBalloonPalace-Linux.tar.gz` (CLAP, VST3, LV2, app) |
 
 Install it the way the [Balloon Shop's README](../README.md#install) describes, with `Pinkie Pies Balloon Palace` in place of `Pinkie Pies Balloon Shop` (on macOS: the `.component` to `~/Library/Audio/Plug-Ins/Components`, the `.vst3` to `~/Library/Audio/Plug-Ins/VST3`, then `xattr -dr com.apple.quarantine` on both, since the builds aren't notarised). The manual has the steps for every system.
 
@@ -60,14 +61,14 @@ cmake -S BalloonPalace -B build-balloonpalace -DCMAKE_BUILD_TYPE=Release
 cmake --build build-balloonpalace --config Release --target BalloonPalace_All
 ```
 
-It uses the shop's JUCE (the `JUCE` submodule) and the shop's pictures (`Resources`), so it needs the whole repository, not this folder alone. On macOS and Windows the build also copies the plug-ins into your user plug-in folders (turn that off with `-DBALLOONPALACE_COPY_AFTER_BUILD=OFF`); it appears in your DAW as **The Balloon Palace** under **Pinkie Pies Balloon Shop**. Linux needs the JUCE dependencies listed in the [Balloon Shop's README](../README.md#build-it-yourself).
+It uses the shop's JUCE (the `JUCE` submodule), clap-juce-extensions (`third_party/clap-juce-extensions`, pinned; JUCE 9 has no CLAP of its own, and `cmake/ClapAmbisonic.cmake` patches a copy of its wrapper at configure time for Ambisonic ports, port configurations from 7th order down to stereo and a parameter rescan after a state load) and the shop's pictures (`Resources`), so it needs the whole repository, not this folder alone. On macOS and Windows the build also copies the plug-ins into your user plug-in folders (turn that off with `-DBALLOONPALACE_COPY_AFTER_BUILD=OFF`); it appears in your DAW as **The Balloon Palace** under **Pinkie Pies Balloon Shop**. Linux needs the JUCE dependencies listed in the [Balloon Shop's README](../README.md#build-it-yourself).
 
 With `-DBALLOONPALACE_BUILD_TESTS=ON` you also get three test programs: `BalloonPalaceSphereTest` checks the spatial side (the harmonics against the AmbiX definition, every channel of the output, distance and Doppler, the granulator, the reverb, every flight mode with 16 grains, and the CPU), `BalloonPalaceTest` the effect chain, and `BalloonPalaceHostTest` drives the whole interface headlessly, saving screenshots (`SPHERE_SHOTS=<folder>` saves a set of views of the sphere).
 
 ## How it works
 
 - Spatial mode: each copy of the effects gives out only its effects' sound (its output minus the dry part it passed, sample by sample), and that is a single point at its grain, so every copy is a point you can find. The dry sound is encoded once, at the source. With several copies each is turned down by 1 / sqrt(N).
-- Inside the sphere the higher orders fade as a sound nears the middle, so it spreads round you, and it gets up to 6 dB louder there. As things move, their 16 gains glide across each block; each granulator grain keeps its direction for its whole life, as in IEM's.
+- Inside the sphere the higher orders fade as a sound nears the middle, so it spreads round you, and it gets up to 6 dB louder there. As things move, their gains glide sample by sample, the places worked out every 32 samples; each granulator grain keeps its direction for its whole life, as in IEM's.
 - The master weather filters, snow, heatwave, EQ, leveler and limiter run on every channel, the leveler and limiter linked. Snow and the heatwave resynthesise each channel separately, which makes a frozen scene diffuse.
 - On an Apple M2 Max, 16 grains in spatial mode take about 20 to 24 % of one core at 48 kHz (measured by the sphere test).
 
