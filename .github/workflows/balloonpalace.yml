@@ -76,12 +76,13 @@ jobs:
           exit ${fails:-0}
 
       # the CLAP through clap-validator. Left out: the sample-rate sweep down to 1 kHz (the shop's
-      # fixed-frequency filters are not guarded below about 8 kHz, a rate no host runs at)
+      # fixed-frequency filters are not guarded below about 8 kHz, a rate no host runs at), and the
+      # default-values check (the Palace opens with its first preset or your last patch, on purpose)
       - name: Validate CLAP
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ci/validate-clap.sh "build/BalloonPalace_artefacts/Release/CLAP/$NAME.clap" "process-varying-sample-rates"
+        run: ci/validate-clap.sh "build/BalloonPalace_artefacts/Release/CLAP/$NAME.clap" "process-varying-sample-rates|param-default-values"
 
       - name: Package (macOS)
         if: runner.os == 'macOS'
